@@ -1,6 +1,6 @@
 # 未名湖 · 光影选片
 
-**[打开互动图库](https://psychologister.github.io/weiming-gallery/)**　·　[水边追光与林荫对比](https://psychologister.github.io/weiming-gallery/#A01+E02)　·　[下载单文件离线版](https://raw.githubusercontent.com/psychologister/weiming-gallery/main/offline.html)
+**[打开互动图库](https://psychologister.github.io/weiming-gallery/)**　·　[40 张总览大图](https://psychologister.github.io/weiming-gallery/overview.png)　·　[绘图源码](art/)　·　[下载图库和源码 ZIP](https://github.com/psychologister/weiming-gallery/archive/refs/heads/main.zip)
 
 五组光色，40 张横版游戏场景概念图。沿未名湖散步，看看哪一处树荫最适合停下来和猫打个招呼。
 
@@ -24,6 +24,40 @@
 | 秋水晚霞 | [D01](https://psychologister.github.io/weiming-gallery/#D01) | [D02](https://psychologister.github.io/weiming-gallery/#D02) | [D03](https://psychologister.github.io/weiming-gallery/#D03) | [D04](https://psychologister.github.io/weiming-gallery/#D04) | [D05](https://psychologister.github.io/weiming-gallery/#D05) | [D06](https://psychologister.github.io/weiming-gallery/#D06) | [D07](https://psychologister.github.io/weiming-gallery/#D07) | [D08](https://psychologister.github.io/weiming-gallery/#D08) |
 | 笔触与余光 | [E01](https://psychologister.github.io/weiming-gallery/#E01) | [E02](https://psychologister.github.io/weiming-gallery/#E02) | [E03](https://psychologister.github.io/weiming-gallery/#E03) | [E04](https://psychologister.github.io/weiming-gallery/#E04) | [E05](https://psychologister.github.io/weiming-gallery/#E05) | [E06](https://psychologister.github.io/weiming-gallery/#E06) | [E07](https://psychologister.github.io/weiming-gallery/#E07) | [E08](https://psychologister.github.io/weiming-gallery/#E08) |
 
-## 离线浏览
+## 修改和重绘
 
-下载 [offline.html](offline.html) 后用浏览器打开，包含全部 40 张讨论图和收藏、对比功能。也可以用 Code → Download ZIP 下载整个仓库，解压后打开 index.html。
+下载上方 ZIP 并解压。用浏览器打开 `index.html` 就能离线看图。也可以单独[下载离线版](https://raw.githubusercontent.com/psychologister/weiming-gallery/main/offline.html)。[A01 和 E02 对比](https://psychologister.github.io/weiming-gallery/#A01+E02)可以直接看同一构图的两种画法。
+
+重绘需要 Node.js 和 npm。测试环境为 Windows、Node.js 24 和 npm 10。打开终端，进入解压后的仓库根目录，运行
+
+```sh
+cd art
+npm ci
+npm run scene -- E02 E08
+```
+
+用浏览器打开 `art/output/preview/打开图库.html`，点「图层」查看单层和视差。可以把编号换成任意一张或几张。比如在 [shots.cjs](art/shots.cjs) 的 E08 中把 `tx:1027` 改成 `tx:967`，再运行 `npm run scene -- E08`，塔和倒影就会向左移动 60 个画面单位。
+
+| 想修改的内容 | 文件 |
+|---|---|
+| 40 张画面的构图、光色、位置和随机种子 | [shots.cjs](art/shots.cjs) |
+| 人物、猫和白燕的矢量轮廓 | [actors.cjs](art/actors.cjs) |
+| 博雅塔、石舫、亭和灰瓦建筑 | [places.cjs](art/places.cjs) |
+| 植被、光照、水面、倒影及绘制顺序 | [paint.cjs](art/paint.cjs) |
+| 总览图的排版和文字 | [sheet.cjs](art/sheet.cjs) |
+| 分层查看器、在线选片界面和离线导出 | [gallery.cjs](art/gallery.cjs) · [index.html](index.html) · [review.cjs](art/review.cjs) |
+
+### 重绘全部 40 张
+
+在 `art` 目录运行
+
+```sh
+npm run build
+npm run check
+```
+
+- `output/gallery/全部四十张.png` 为总览。中文标题使用微软雅黑，其他系统字体可能有差异。
+- `output/gallery/场景/` 里是 1920 × 1080 原图。`output/gallery/分层/` 按编号保存透明 PNG 和 `shot.json`。按其中的 `layers` 顺序从后到前绘制，所有图层左上角对齐。`speed` 是相对行走平面的视差速度。
+- `output/web/` 包含重绘后的在线版、离线版、总览图和缩略图。重绘只写到本地 `output/`，仓库首页保持原样。
+
+画面采用 1280 × 720 的逻辑坐标，导出时放大 1.5 倍。角色移动时要同步更新水中的「人物猫影与碎光」层，否则水面会留着原位置的倒影。

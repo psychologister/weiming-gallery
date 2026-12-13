@@ -1,0 +1,14 @@
+{
+  "name": "weiming-light-studies",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "scene": "node render.cjs scene",
+    "build": "node render.cjs build",
+    "check": "node --expose-gc check.cjs output/gallery"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+art/output/
+*.log
+.env
+.env.*
+Thumbs.db
+.DS_Store
