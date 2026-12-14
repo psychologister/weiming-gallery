@@ -37,7 +37,7 @@ const target=i=>scenes[i].x-70
 const closest=()=>clamp(round((g.x-start-570)/step),0,last)
 const here=()=>abs(g.x-target(closest()))<322?closest():-1
 const size=()=>arr.filter(Boolean).length
-const storage='lake-evening-residents-v3'
+const storage='lake-ten-autumn-v4'
 function save(){
  const record={x:g.x,furthest:g.furthest,memories:arr,cats:N.snapshot(g.cats),night:g.night,home:g.home}
  try{localStorage.setItem(storage,JSON.stringify(record))}catch{}
@@ -101,7 +101,7 @@ function respond(){
  const q=g.partner,a=g.event
  g.settled=g.t;a.at=g.t;a.x=q.x
  if(a.id===last)g.home=true
- audio.cue(a.pose===1?'bird':a.pose===2?'fish':a.pose===0||a.pose===-1?'pet':'hello')
+ audio.cue(a.pose===5?'bell':a.pose===7?'paper':a.pose===1?'bird':a.pose===2?'fish':a.pose===0||a.pose===-1?'pet':'hello')
  if(a.pose===2)g.splashes.push({x:q.x,y:576,t:g.t+.32})
 }
 function record(i){
@@ -177,7 +177,7 @@ function walk(dt){
  }
  const ds=abs(g.x-prev)
  g.furthest=max(g.furthest,g.x)
- g.progress=clamp((g.furthest-570)/length)
+ g.progress=clamp((g.furthest-start-570)/(length-start))
  const before=g.phase
  g.phase=(before+ds/100*TAU)%TAU
  const landing=(g.phase<PI)!==(before<PI)
@@ -189,15 +189,15 @@ function walk(dt){
    const q=g.partner,a=g.event,elapsed=g.t-g.kneel
    if(q.ready&&g.settled<0&&elapsed>.53)respond()
    const age=g.settled<0?-1:g.t-g.settled
-   const timed=a.pose===4||a.pose===1
+   const timed=[1,4,7].includes(a.pose)
    const down=timed?age:elapsed
    if(holding&&!automatic&&a.pose<=0&&age>1.34&&age<1.75+a.extra){
       a.extra=min(a.extra+dt,6.4)
       if(a.extra>1&&age>2.6)audio.cue('rumble')
    }
-   const hold=(a.pose===5?2.48:a.pose===4?1.95:a.pose===2?2.35:1.84)+a.extra
+   const hold=([5,6,7].includes(a.pose)?2.48:a.pose===4?1.95:a.pose===2?2.35:1.84)+a.extra
    g.pet=smooth(0,.64,down)*(1-smooth(hold,hold+.73,age))
-   if(!g.collected&&age>(a.pose===4?1.43:a.pose===5?1.93:1.04)){
+   if(!g.collected&&age>(a.pose===4?1.43:a.pose===5?1.93:a.pose===6?1.38:a.pose===7?1.2:1.04)){
       g.collected=true
       if(a.id>=0)snap=a.id
       else words(a.pose===2?'山花伏低了身子，耳朵跟着水纹转。':a.pose===3?
@@ -214,9 +214,9 @@ function walk(dt){
  const destination=clamp(g.x-570+g.look,start,length)
  g.camera=easing(g.camera,destination,g.align||g.kneel>=0?6.5:4.6,dt)
  if(abs(g.camera-destination)<.02)g.camera=destination
- const dusk=.68*smooth(9920,11246,g.furthest)
+ const dusk=.83*smooth(length-1180,length+568,g.furthest)
  g.night=approach(g.night,g.home?1:dusk,dt*.205)
- if(g.finale&&g.t>g.finale){g.finale=0;words('八次停步，五位朋友。天黑了。',3.1);save();openBook()}
+ if(g.finale&&g.t>g.finale){g.finale=0;words('十次停步，五位朋友。天黑了。',3.1);save();openBook()}
  g.splashes=g.splashes.filter(r=>g.t-r.t<2.21)
  audio.step(g.progress,g.move,landing)
  if(duration>3.1){save();duration=0}
@@ -250,7 +250,7 @@ function page(which){
    view.querySelector('p').textContent=scenes[which].note
    guide.hidden=false;guide.textContent='返回手记';guide.onclick=()=>page(-1);return
  }
- $('#bookTitle').textContent=size()===total?'从二教到岛桥，天黑了':'沿途的八个瞬间'
+ $('#bookTitle').textContent=size()===total?'从二教到西门，天黑了':'沿途的十个瞬间'
  shelf.replaceChildren()
  for(let i=0;i<total;i++){
    const b=document.createElement('button'),item=scenes[i]
@@ -261,12 +261,12 @@ function page(which){
    }else{
     const mark=icon('paw'),label=document.createElement('b')
     label.textContent=item.title+' '+(g.x<target(i)-16?'→':g.x>target(i)+16?'←':'· 此处')
-    b.title='沿岸走到'+item.place;b.append(mark,label)
+    b.title='沿路走到'+item.place;b.append(mark,label)
     b.onclick=()=>{book.close();go(i)}
    }
    b.classList.toggle('here',closest()===i);shelf.append(b)
  }
- $('#tips').textContent=(size()===total?'八张照片都收好了。点开照片，看看这五位朋友。这是一份跨越不同年份的燕园回忆。':(touch?'按住左右箭头行走，点猫咪互动。':'按住 ← → 或 A / D 行走，Shift 加速，E 与猫互动，空格自动漫步。')+'在八处风景与猫停留，留下一张照片。点未收集的格子，沿岸走到那里。')+(touch?' 点相机保存画面。':' P 拍照，H 隐藏界面，M 打开手记。')
+ $('#tips').textContent=(size()===total?'十张照片都收好了。点开照片，看看这五位朋友。这是一份跨越不同年份的燕园回忆。':(touch?'按住左右箭头行走，点猫咪互动。':'按住 ← → 或 A / D 行走，Shift 加速，E 与猫互动，空格自动漫步。')+'在十处风景与猫停留，留下一张照片。点未收集的格子，沿路走到那里。')+(touch?' 点相机保存画面。':' P 拍照，H 隐藏界面，M 打开手记。')
  guide.hidden=size()===total;guide.textContent='前往下一处';guide.onclick=()=>{book.close();go(nextStop())}
  const restart=$('#restart')
  restart.textContent='重新散步'

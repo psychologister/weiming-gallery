@@ -7,13 +7,16 @@ const dir=path.resolve(__dirname,'../../walk/lake')
 fs.mkdirSync(dir,{recursive:true})
 const fields='sky air far mist mid dark ink bark leaf fresh lime tip lake water glint sun shade rock stone white flower bounce'.split(' ')
 const colors=Object.fromEntries(Object.entries(paint.palettes).map(([name,value])=>[name,Object.fromEntries(value.split(' ').map((hex,i)=>[fields[i],'#'+hex]))]))
+// Warm, backlit ginkgo leaves stay legible against the cool stone at the west gate.
+colors.ginkgo=Object.fromEntries('414775 ffac76 b47870 975454 773945 452942 191931 603344 b86121 f4b025 ffda52 fff5b5 172353 355990 dc9863 ffb35b 72506a 373657 cb8866 fff7d2 e75a28 7f6972'.split(' ').map((v,i)=>[fields[i],'#'+v]))
 const scale=1.25
 const manifest={colors,scale,planes:[]}
 const {abs,floor,max,min,round,sin,cos}=Math
 const write=(name,cv)=>fs.writeFileSync(path.join(dir,name+'.webp'),cv.toBuffer('image/webp',94))
 function plane(name,speed,y,height,seed,render,extension=false){
- const offset=extension?route.start*speed:0
- const width=Math.ceil((extension?256-offset:route.length*speed+1280)/8)*8
+ const west=extension==='gate',east=extension===true
+ const offset=east?route.start*speed:west?Math.floor((route.length-1670)*speed/8)*8:0
+ const width=Math.ceil(((east?256:route.length*speed+1280)-offset)/8)*8
  const meta={name,speed,y,height,width,offset,parts:[]}
  manifest.planes.push(meta)
  const selected=!process.argv[2]||process.argv.slice(2).includes(name)
@@ -24,14 +27,22 @@ function plane(name,speed,y,height,seed,render,extension=false){
    C.translate(0,-y)
    function at(x,brush=0){
      const pos=(x+offset-640)/speed,P=route.palette(pos,colors)
-     const key=pos<3590?'jade':pos<7510?'blue':pos<9570?'plum':'amber'
+     const key=pos<3590?'jade':pos<9120?'blue':pos<11450?'plum':'amber'
      // In the shaded stretches, bounced light comes through the opening in the crowns.
      const source=640-offset+speed*clamp(round(pos/step)*step,extension?route.start:0,route.length)+(pos<3000?178:pos<7120?-225:170)
      tint(P,key,brush,source)
      return P
    }
-   render({...g,at,width,speed,here:n=>n*step*speed+640,end:-offset})
-   if(extension&&name!=='lane'&&name!=='border'){
+   render({...g,at,width,speed,here:n=>n*step*speed+640-(west?offset:0),end:-offset})
+   // The entrance to the jetty sits under a canopy. Feather the first
+   // trunk into the courtyard so its reflection has no vertical tile edge.
+   if(name==='wood'){
+     const mask=C.createLinearGradient(0,0,55,0)
+     mask.addColorStop(0,'#ffffff00');mask.addColorStop(1,'white')
+     C.globalCompositeOperation='destination-in';C.fillStyle=mask;C.fillRect(0,y,width,height)
+     C.globalCompositeOperation='source-over'
+   }
+   if(east&&name!=='lane'&&name!=='border'){
      const f=C.createLinearGradient(-offset-152,0,-offset+19,0)
      f.addColorStop(0,'white');f.addColorStop(1,'#ffffff00')
      C.globalCompositeOperation='destination-in';C.fillStyle=f;C.fillRect(0,y,width,height)
@@ -68,8 +79,8 @@ plane('shore',.60,0,Y,3196,({C,width,at,here,R,u,one,speed,leafMass,mix,tree,loc
  const things=[
    ['tower',here(0)+98,.947,1,1],
    ['northCourt',here(2)-249,.998],
-   ['islandPavilion',here(4)+275,.892],
-   ['hall',here(5)-345,.88,1,1]
+   ['hall',here(4)-345,.88,1,1],
+   ['islandPavilion',here(5)+275,.892]
  ]
  const shade=x=>max(...[1,3].map(i=>1-smooth(375,784,abs(x-here(i)))))
  for(let j=0;j<2;j++)for(let x=-36;x<width+70;x+=R(37,67)){
@@ -104,7 +115,7 @@ plane('shore',.60,0,Y,3196,({C,width,at,here,R,u,one,speed,leafMass,mix,tree,loc
    leafMass(x,Y-h*.47,R(34,78),h*.67,mix(P.mid,P.dark,R(.23,.93)),mix(P.leaf,P.fresh,u()),1.06)
  }
  for(let i=0;i<6;i++){
-   const points=[[-522,-419,-338,-259,-208,-163,354,489],[-316,386],[-517,-445,-50,17,102,422,511],[-446,336],[-539,-461,100,520],[-527,-179,-92,48,142,424,498]][i]
+   const points=[[-522,-419,-338,-259,-208,-163,354,489],[-316,386],[-517,-445,-50,17,102,422,511],[-446,336],[-527,-179,-92,48,142,424,498],[-539,-461,100,520]][i]
    for(let dx of points){
      const x=here(i)+dx,P=at(x)
      willow(x,Y-2,R(61,95),R(99,164),mix(P.mid,P.dark,.64),mix(P.fresh,P.lime,.4))
@@ -119,7 +130,7 @@ plane('shore',.60,0,Y,3196,({C,width,at,here,R,u,one,speed,leafMass,mix,tree,loc
 
 })
 plane('islets',.78,0,436,218,({C,at,here,tree,pond,loc,local,leafMass,meadow,willow,bankStone,R,mix,clump,rect,poly,grad,glow,dab})=>{
- for(const [i,offset,w,h] of [[.56,-178,265,188],[1,30,876,176],[1.61,-71,170,92],[2.45,-108,182,67],[3,0,842,126],[3.6,88,221,93],[4,-326,245,122],[4.53,0,137,118]]){
+ for(const [i,offset,w,h] of [[.56,-178,265,188],[1,30,876,176],[1.61,-71,170,92],[2.45,-108,182,67],[3,0,842,126],[3.6,88,221,93],[4.55,0,137,118],[5,-326,245,122]]){
    const cx=here(i)+offset,thick=i===1||i===3,y=411
    let P=at(cx)
    for(let x=cx-w+16;x<cx+w;x+=R(42,80)){
@@ -144,7 +155,7 @@ plane('islets',.78,0,436,218,({C,at,here,tree,pond,loc,local,leafMass,meadow,wil
  }
  // The western cove holds the stone fish. Beyond the island, the only bridge
  // runs north, so its near abutment is on the right when seen from the east.
- const last=here(5)
+ const last=here(4)
  flatBridge(C,last+230,412,.83)
  for(const [px,bankWidth,h] of [[last-2,82,97],[last+482,97,105]]){
     const P=at(px)
@@ -177,7 +188,7 @@ plane('islets',.78,0,436,218,({C,at,here,tree,pond,loc,local,leafMass,meadow,wil
     const y=R(409.5,415)
     dab(bow+R(-144,121),y,R(4,22),R(.33,1.2),-.01,j%3?P.stone:P.glint,.61)
  }
- for(let [i,dx,s] of [[1.55,0,.93],[2.45,-61,.89],[3.57,42,.73],[0,-314,.92],[0,371,.7],[1.9,20,.68],[2,439,.82],[2,-416,.6],[3.36,132,.47],[4.74,87,.51]]){
+ for(let [i,dx,s] of [[1.55,0,.93],[2.45,-61,.89],[3.57,42,.73],[0,-314,.92],[0,371,.7],[1.9,20,.68],[2,439,.82],[2,-416,.6],[3.36,132,.47],[4.21,121,.55]]){
   const x=here(i)+dx;at(x);pond(x,425,s)
  }
  const stoneFish=here(2)+209,blue=at(stoneFish)
@@ -189,12 +200,12 @@ plane('islets',.78,0,436,218,({C,at,here,tree,pond,loc,local,leafMass,meadow,wil
    dab(x,R(410,417),R(3,16),R(.36,1.12),0,j%2?blue.glint:blue.air,.66)
  }
 })
-plane('wood',1,0,556,5781,({width,at,here,tree,leafMass,cascade,bankStone,glow,meadow,local,spray,sprig,flowers,dab,oval,one,mix,clump,R,u,line,poly,p})=>{
+plane('wood',1,0,556,5781,({width,at,here,tree,leafMass,cascade,bankStone,glow,meadow,local,sprig,dab,oval,one,mix,clump,R,u,line,poly,p})=>{
  const stands=[[33,58,-40],[1128,63,117],[1342,31,-84],[1650,39,93],[1763,17,-95],
   [2185,71,106],[2279,36,-110],[3340,69,-65],[3450,33,97],[3670,44,-115],
   [4220,62,122],[4380,39,-55],[5603,61,99],[5810,37,-136],[6216,31,77],
   [6548,67,-111],[6655,22,93],[7680,51,-116],[7801,34,96],[8150,58,114],
-  [8710,54,105],[9901,71,-128],[10068,27,49],[10478,42,106],[10820,59,120],[11944,65,-88]]
+  [8710,54,105],[9901,71,-128],[10068,27,49],[10478,42,106],[10820,59,120],[11980,65,-36]]
  for(const [x,w,lean] of stands){
    const P=at(x),y=ground(x)-5,thick=x>1500&&x<3930||x>5900&&x<8070
    tree(x,y,w,y*1.21,lean,true,thick)
@@ -203,7 +214,7 @@ plane('wood',1,0,556,5781,({width,at,here,tree,leafMass,cascade,bankStone,glow,m
      leafMass(a,b,r,r*.67,mix(P.dark,P.ink,u()),mix(P.leaf,P.fresh,R(.05,.8)),.91)
      if(thick&&p(.6))sprig(a,b,R(47,117),R(.76,2.4),R(9,22),P.dark,P.fresh)
    }
-   if(x===1128||x===4220||x===10820||x===11944||x===8150){
+   if(x===1128||x===4220||x===8710||x===9901||x===8150){
      for(let j=0;j<6;j++)cascade(x+R(-177,191),-37,R(36,96),R(170,375),P.dark,P.fresh)
    }
    for(let i=0;i<(thick?11:5);i++){
@@ -225,13 +236,30 @@ plane('wood',1,0,556,5781,({width,at,here,tree,leafMass,cascade,bankStone,glow,m
     else dab(X+v*.84,Y-.8*sz,sz*.35,2.74,1.57+v*.008,col,.95,1)
   }
  }
- const fall=here(4)-500
- at(fall)
- local(fall,3,1,1,()=>spray(1,-7))
- for(let j=0;j<108;j++){
-   let x=fall+R(-86,469),y=R(1,146)-.13*(x-fall),P=at(x)
-   for(let i=0;i<4;i++)flowers(x+R(-23,23),y+R(-19,14),R(2,5),mix(P.tip,P.flower,u()))
- }
+ // Backlit maple branch. The repeated five-point silhouettes replace the
+ // spring blossoms from the early colour study. Use a warm, broken edge.
+ const fall=here(5)-549
+ const maple=at(fall)
+ local(fall,0,1,1,()=>{
+   poly(maple.ink,[8,191,37,148,101,110,225,63,348,69,453,43,355,77,222,74,101,129,43,170,1,222])
+   for(let i=0;i<15;i++){
+     const x=16+i*29,y=71+110*Math.max(0,(208-x)/208)**2
+     const tx=x+R(48,115),ty=y+R(-85,37)
+     line(maple.ink,R(1.6,5.1),[x,y,x+18,ty,tx,ty])
+     for(let j=0;j<6;j++){
+       let u=tx+R(-60,57),v=ty+R(-33,31)
+       const hue=R(0,1),base=mix('#632f46','#de5230',hue)
+       leafMass(u,v,R(22,62),R(11,29),base,mix('#f96733','#ffc051',hue),.81)
+       for(let t=0;t<7;t++){
+         const w=R(3,10),angle=R(-3.1,3.1),xx=u+R(-42,42),yy=v+R(-17,32)
+         local(xx,yy,w,w,()=>{
+            poly(one(['#b63233','#f58737','#f66730','#ffb147','#ffd36a']),[0,.37,-.88,.29,-.41,.05,-.93,-.52,-.42,-.41,-.38,-.33,-.22,-.74,-.12,-.69,0,-1.31,.21,-.71,.27,-.75,.26,-.38,1.02,-.71,.79,-.31,.87,-.3,.41,.02,.8,.31,.53,.37,.55,.46,.08,.34,.11,.94,.02,.94])
+            poly('#fff1a6',[0,.36,0,-1.13,.19,-.43],.55)
+         },angle)
+       }
+     }
+   }
+ })
 })
 
 
@@ -290,11 +318,19 @@ plane('path',1,396,324,4337,({width,at,R,p,u,one,clump,dab,glow,mix,oval,line,po
    bankStone(x,y,R(38,125)*z+6,(y-front(x))*.96,.63)
    if(z>.09)meadow(x,y+5,R(31,104)*z,(y-front(x))*.92,u(),p(.5)?2:0)
  }
- for(let x=8210;x<11000;x+=R(7,22)){
+ for(let x=9100;x<width;x+=R(7,22)){
    let P=at(x)
    dab(x,ground(x)+R(-27,74),R(1,7),R(.78,3.3),R(-1.9,2.7),one([P.lime,P.tip,P.flower]),R(.21,.87))
  }
  at(10320);bench(10320,ground(10320)-27,1.11)
+ // Underfoot, scattered leaves give way to a carpet of gold.
+ for(let j=0;j<905;j++){
+   const x=R(11290,width+11),q=at(x),y=ground(x)+R(-31,73),k=smooth(11500,12950,x)
+   if(u()>k)continue
+   const r=R(1,9)*(.64+.42*k)
+   dab(x+1,y+1,r,.34*r,.13,q.ink,.43)
+   dab(x,y,r,.43*r,R(-.39,.28),one([q.tip,q.sun,q.fresh,q.lime,q.flower]),R(.4,1))
+ }
 })
 plane('front',1.2,536,184,116,({width,at,here,R,u,p,dab,mix,oval,pond,meadow,bankStone,clump})=>{
  for(let i of [0,1,2,3,4,5]){
@@ -320,6 +356,7 @@ plane('front',1.2,536,184,116,({width,at,here,R,u,p,dab,mix,oval,pond,meadow,ban
  }
 })
 require('./approach.cjs')((...a)=>plane(...a,true))
+require('./golden-gate.cjs')(plane)
 fs.writeFileSync(path.join(dir,'planes.js'),'window.LakeData='+JSON.stringify(manifest)+';\n')
 // Data URIs keep the photo canvas exportable when opened from file:// in Chromium.
 const bundle={}

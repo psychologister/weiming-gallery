@@ -31,6 +31,7 @@ function inMoonlight(name,source){
  const ctx=out.getContext('2d')
  ctx.drawImage(source,0,0)
  const img=ctx.getImageData(0,0,out.width,out.height),p=img.data
+ const warm=/^(west|avenue|ginkgo)/.test(name)
  const far=/^hills/.test(name), stone=/^path|^lane/.test(name)
  const ramp=far?[[16,41,84],[22,54,114],[39,77,142],[93,139,203],[166,205,244]]:
    stone?[[2,9,31],[12,25,56],[34,56,99],[93,133,188],[183,226,255]]:
@@ -46,9 +47,17 @@ function inMoonlight(name,source){
    p[i]=v[0]+rose*.67-leaf*.16
    p[i+1]=v[1]+leaf*.52-rose*.08
    p[i+2]=v[2]-leaf*.28+rose*.41
+   // Amber in the canopy and red lacquer stay warm in the west gate's lamps.
+   if(warm||stone||name.startsWith('front')){
+     let k=warm?.24:0
+     const amber=smooth(14,62,r-b)*smooth(59,171,r)
+     k+=amber*(warm?.73:stone?.76:.64)
+     if(name.startsWith('west'))k=max(k,.58)
+     p[i]+=(r-p[i])*k;p[i+1]+=(g-p[i+1])*k;p[i+2]+=(b-p[i+2])*k
+   }
  }
  ctx.putImageData(img,0,0)
- if(nightTiles.size>=18)nightTiles.delete(nightTiles.keys().next().value)
+ if(nightTiles.size>=28)nightTiles.delete(nightTiles.keys().next().value)
  nightTiles.set(name,out)
  return out
 }
@@ -76,7 +85,7 @@ function renderer(canvas){
        c.globalAlpha=night
        c.drawImage(inMoonlight(file,src),4*scale,0,w*scale,height*scale,a/s,y,(b-a)/s,height)
        c.globalAlpha=1
-     }else if(cam>9330&&warm&&!nightTiles.has(file)){
+     }else if(cam>10900&&warm&&!nightTiles.has(file)){
        warm=false;inMoonlight(file,src)
      }
    }
@@ -212,7 +221,7 @@ function renderer(canvas){
     // Five drifting local groups. Leaves retain their coordinates on a reversal.
     for(let j=0;j<61;j++){
       const [a,b,d,e]=dust[j]
-      const x=-4140+a*3140-cam+49*sin(t*1.21+j)
+      const x=-6410+a*5520-cam+49*sin(t*1.21+j)
       if(x<-50||x>1330)continue
       const y=(b*603+t*(14+21*e))%603-41
       c.save();c.translate(x,y);c.rotate(1.8*cos(j+t*.81)+j)
@@ -228,12 +237,85 @@ function renderer(canvas){
     if(j<26&&strength>.38)star(x,y,d*1.91+.52,strength)
     else oval(x,y,1.76*d+.32,1.58*d+.39,P.tip,strength)
    }
-   for(let i=0;i<24;i++){
-     let a=dust[55+i],x=step*4+640-cam+(a[0]-.5)*2050
+   leaves()
+ }
+ // The museum's pond mirrors the actual glass and the changing tree line.
+ function lotus(){
+   const cx=661-(cam+2*step)*.9
+   if(cx<-551||cx>1831)return
+   c.save();c.beginPath();c.rect(cx-551,395,1102,112);c.clip()
+   fill(grad(395,112,P.glint,P.water,P.lake),cx-551,395,1102,112)
+   reflect(395,110,.8,.85,5,1.37)
+   glow(cx+45,447,191,82,P.air,.29)
+   ripples(396,98,.9,195,[P.lake,P.white,P.glint],cx+51)
+   c.restore()
+ }
+ function summerMotes(g,age){
+   const cx=640-(cam+2*step)*.88
+   if(cx<-350||cx>1630)return
+   const play=g.event.pose===6&&age>0?smooth(0,1.21,age)*(1-smooth(2.12,4.21,age)):0
+   for(let j=0;j<3;j++){
+     const f=t*1.12+j*2.53,sgn=cos(f)<0?-1:1
+     let x=cx+sin(f)*267+22*cos(1.84*f),y=416+sin(f*2.04)*28
+     if(!j){x+=(cx+112+20*cos(f*2.14)-x)*play;y+=(358+11*sin(f*2.7)-y)*play}
+     c.save();c.translate(x,y);c.scale(sgn,1);c.rotate(sin(f*2.04)*.17)
+     glow(0,0,34,22,'#ffed9b',.18)
+     for(let k of [1,-1]){
+       const v=k*(.69+.21*sin(39*t+j))
+       shape([-1,0,-18,-14*v,-15,-7*v,-5,-1*v,3,0,12,-15*v,6,-13*v],'#f0ffea',.88)
+     }
+     shape([-21,-1,6,-1.75,7,1.4,-21,.52],'#e65723')
+     oval(6,.1,2.7,2.1,'#693037')
+     oval(6,-.6,1.5,1.3,'#ffbd61');c.restore()
+   }
+ }
+ function paperFlight(px,py,age){
+   const a=smooth(.57,3.72,age),m=smooth(.36,.66,age)*(1-smooth(3.5,4.1,age))
+   if(!m)return
+   const x=px+46+712*a,y=py-135-210*sin(PI*.85*a)-46*a
+   c.save();c.translate(x,y);c.rotate(-.61*cos(a*PI)+.09*sin(a*17));c.scale(m*(1-a*.55),m*(1-a*.55))
+   glow(0,0,62,47,'#ffde8c',.29)
+   shape([-21,-13,27,0,-11,3],'#fffbe6')
+   shape([-11,3,27,0,-5,14],'#af8a7a')
+   shape([-13,7,27,0,-5,14,-5,10],'#ffe7b8')
+   shape([-23,7,27,0,-6,11],'#fffcde')
+   c.restore()
+ }
+ // The warm lights sit just inside the bays. They light the street and the
+ // falling leaves independently of the moonlight on the roof and forest.
+ function lanterns(){
+   const x=652+(6*step-cam)*.78,light=smooth(.03,.92,night)
+   if(x>1920)return
+   for(const d of [-1,1]){
+     const a=x+203*d,h=256,lit=smooth(d<0?.28:.61,d<0?.72:.99,night)
+     glow(a,301,161,158,'#ff9a31',lit*.36)
+     glow(a,332,70,66,'#ffbb3e',lit*.53)
+     glow(a,337,27,37,'#ffcb60',lit*.49)
+     for(let j=-1;j<=1;j++)glow(a+j*25,331,12,32,'#ffd96d',lit*.35)
+     const b=x+146*d
+     fill('#682333',b-1,h-8,2,33)
+     glow(b,h+19,65,60,'#ff9535',.69*lit)
+     oval(b,h+19,9.4,13,mix('#af2a23','#ff7c32',lit))
+     oval(b,h+19,6,12,mix('#db4922','#ffdb76',lit))
+     fill('#6b3038',b-5,h+5,10,3);fill('#793535',b-5,h+30,10,3)
+     fill('#f89034',b-1,h+33,2,9)
+     glow(b,h+19,19,23,'#ffe47e',.77*lit)
+     glow(b,466,149,42,'#ffab4a',.33*lit)
+   }
+   glow(x,387,83,82,'#ffb55c',.35*light)
+ }
+ function leaves(){
+   if(cam<9030)return
+   for(let i=0;i<79;i++){
+     const a=dust[55+i],x=9670-cam+a[0]*4680
      if(x<-144||x>1427)continue
-     const y=((a[1]*550+t*(24+31*a[2]))%565)
-     c.save();c.translate(x+67*sin(t*.94+i),y);c.rotate(t*1.28+i)
-     oval(0,0,3+4*a[2],.9+2*abs(sin(t+i)),i%3===1?P.tip:P.flower,.86)
+     const y=(a[1]*640+t*(24+31*a[2]))%640-44
+     c.save();c.translate(x+54*sin(t*.94+i),y);c.rotate(.71*sin(t*1.28+i)+i)
+     const size=(3+5*a[2])*(.88+.21*cos(t+i))
+     c.scale(size,size*(.25+.75*abs(sin(t*1.13+i))))
+     const shade=['#f0a228','#ffe187','#ed7642','#ffd040'][i%4]
+     shape([0,.08,-1,-.55,-.87,-.95,-.41,-1.25,-.15,-1.2,.01,-.73,.19,-1.19,.58,-1.1,1,-.56,.08,.07,.09,.67,-.04,.52],shade,.98)
+     shape([0,0,.21,-1.16,.58,-1.1,.84,-.71],'#fffab4',.71)
      c.restore()
    }
  }
@@ -247,12 +329,12 @@ function renderer(canvas){
    const a=g.event,age=t-a.at,active=age>0&&age<4.2
    const burst=i=>active&&a.pose===i?smooth(.22,2.1,age)*(1-smooth(2.4,4.2,age)):0
    const pose=g.kneel>=0?a.pose:-1
-   const sunY=69+92*g.progress+32*smooth(.75,.89,g.progress)
-   const sunX=714-(cam-step*4)*.33
-   const disk=smooth(7510,8170,cam)*(1-smooth(9300,10220,cam))*(1-smooth(.876,.964,g.progress))
+   const sunY=66+84*g.progress+28*smooth(.75,.89,g.progress)
+   const sunX=714-(cam-step*5)*.33
+   const disk=smooth(9430,10420,cam)*(1-smooth(11180,11935,cam))*(1-night)
    const gap=1-smooth(150,950,min(abs(cam-step),abs(cam-3*step)))
    const east=816-384*smooth(2180,4120,cam)
-   const point=east+(sunX-east)*smooth(6470,8380,cam)+(474-sunX)*smooth(9310,10480,cam)
+   const point=east+(sunX-east)*smooth(8780,10380,cam)+(474-sunX)*smooth(11280,12430,cam)
    c.setTransform(s,0,0,s,0,0);c.globalAlpha=1
    const base=P.sky
    fill(grad(0,Y,base,mix(P.far,P.air,.44),P.air),0,0,1280,Y)
@@ -266,15 +348,17 @@ function renderer(canvas){
      fill(grad(0,Y,'#020824','#082265','#2352ab','#526cc0','#ff977b'),0,0,1280,Y,night)
      for(let i=11;i<97;i++){const [x,y,z]=dust[i];star((x*1510+4530-cam*.06)%1510,y*201,.61+1.11*z,night*(.48+.4*sin(t*.83+i)))}
    }
-   if(night>.06&&cam>8450){
-     const mx=786+.23*(10800-cam),my=102-14*night
+   if(night>.06&&cam>7750){
+     const bend=smooth(9600,12150,cam)
+     const mx=(786+.17*(8640-cam))*(1-bend)+(678+.15*(12960-cam))*bend
+     const my=102-14*night-26*bend
      glow(mx,my,129,125,'#6bc8ff',night*.41);glow(mx,my,53,56,'#fff3bc',night*.38)
      c.save();c.translate(mx,my);c.rotate(.55)
      c.beginPath();c.arc(0,0,19,-PI*.6,PI*.6)
      c.bezierCurveTo(12,11,12,-11,-5.87,-18.07)
      c.fillStyle='#fff8d8';c.globalAlpha=night*.94;c.fill();c.restore()
    }
-   if(a.pose===5&&age>=0&&age<6.2){
+   if(a.id===LakeRoute.scenes.length-1&&age>=0&&age<6.2){
      const k=smooth(.25,4.9,age)
      for(let j=0;j<39;j++){
        let f=k-j*.0028
@@ -300,6 +384,9 @@ function renderer(canvas){
    if(tidal){
      c=bank;c.setTransform(s,0,0,s,0,0)
      c.clearRect(0,0,1280,720)
+   }
+   if(cam>9570){
+     plane('ginkgo');plane('west');lanterns()
    }
    plane('wood')
    beams(790-(cam-step)*.48,(1-night*.91)*(1-smooth(200,1090,abs(cam-step))),-1)
@@ -327,12 +414,15 @@ function renderer(canvas){
    }
    plane('path')
    if(cam<385){
-     plane('garden');plane('campus');plane('court');plane('lane')
-     const h=clamp(1-abs(cam+4280)/1380),w=clamp(1-abs(cam+2100)/1440)
-     beams(826-(cam+4320)*.24,h*.71*(1-night),-1)
-     beams(453-(cam+2160)*.32,w*.89*(1-night),1)
-     if(cam<-920)gladeGarden(g)
+     plane('garden');plane('campus');lotus();plane('court');plane('lane')
+     const shaft=(stepNumber,x,side,amount)=>{
+       const d=cam+stepNumber*step
+       beams(x-d*.24,(1-smooth(39,1140,abs(d)))*amount*(1-night),side)
+     }
+     shaft(3,826,-1,.69);shaft(2,443,1,.51);shaft(1,840,-1,.65)
+     if(cam<-920){gladeGarden(g);summerMotes(g,age)}
    }
+   if(cam>9820)plane('avenue')
    const tail=max(1-smooth(-775,-185,g.x),smooth(7760,8410,g.x)),side=cam<-280?1:2*smooth(9280,10180,cam)-1
    if(tail>.04){
      c=bank;c.setTransform(s,0,0,s,0,0);c.clearRect(0,0,1280,720)
@@ -354,6 +444,7 @@ function renderer(canvas){
      c.globalCompositeOperation='source-over'
      c=screen;c.drawImage(near,0,0,1280,720)
    }else visitors()
+   if(active&&a.pose===7)paperFlight(px,py,age)
    if(active&&a.pose===4){
      const f=smooth(0,1.37,age),d=smooth(1.93,3.01,age)
      const x=px+46+(1-f)*(sin(t*6)*41-60)+d*55
@@ -376,7 +467,7 @@ function renderer(canvas){
    if(night>.001){
      // Small pools of reflected lantern light stay attached to their own depth.
      for(const x of [748,992]){
-       const px=x+.78*(10800-cam)
+       const px=x+.78*(8640-cam)
        glow(px,355,36,30,'#ffa541',night*.7)
        glow(px,355,12,12,'#ffd06f',night)
        oval(px,355,2.9,3.7,'#fff6ab',night)
@@ -386,7 +477,7 @@ function renderer(canvas){
        }
      }
      for(const x of [246,272,310,325]){
-       let wx=x+.6*(10800-cam)
+       let wx=x+.6*(8640-cam)
        glow(wx,296,20,22,'#ffa646',night*.92);oval(wx,296,2.7,3.68,'#ffe193',night*.81)
        glow(wx,365,15,17,'#ffc374',night*.41)
      }

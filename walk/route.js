@@ -1,22 +1,31 @@
 // Shared by the painter and the real-time renderer. Camera units match the 1280 × 720 studies.
 ;(function(root) {
- const step=2160, start=-2*step, length=5*step, surface=344
+ const step=2160, start=-3*step, length=6*step, surface=344
  const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), smooth=(a,b,x)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
  const ground=x=>508+42*(1-smooth(-841,-117,x))+56*smooth(7630,8330,x)+7*Math.sin((x-8330)/385)*smooth(8330,8440,x)
- // The lake keeps its original coordinates. The two campus views extend the
- // walk into negative space. A page selects a pose and a resident independently.
+ // The Red Building is a memory evoked by the museum, not another site on the Yan Yuan map.
+ // Negative coordinates precede the lake. The west gate closes the northern arc.
  const scenes=[
   ['T02','花架初晴','二教背面的花架下，扭蛋机和我隔着一小片光，互相眨了眨眼。','蹲下等扭蛋机','二教 · 下沉庭院',4,3],
-  ['W01','门前吹雪','西门下的大白猫有一双蓝绿眼睛。手还没落下，吹雪已经把脸贴了过来。','向吹雪伸手','西校门 · 石狮旁',3,0],
+  ['H01','荷池照影','校史馆前，荷叶托住一颗水珠。扭蛋机仰起脸，看蜻蜓从水面掠过。','和扭蛋机看蜻蜓','校史馆 · 荷花池',4,6],
+  ['R01','红楼旧影','校史馆里的一张老照片，带我走进五四大街。丑橘仰头看一架纸飞机飞过红楼。','放飞纸飞机','校史馆的回忆 · 五四大街红楼',0,7],
   ['A05','塔影初见','沿树影走到西岸，望见了博雅塔。丑橘等在前面，折回来蹭了蹭我的手。','摸摸丑橘','西岸望塔',0,0],
   ['B07','林隙惊燕','向南走到钟亭下，丑橘忽然停了脚。五只白燕从树影里飞了起来。','和丑橘看燕子','西南岸 · 钟亭下',0,1],
   ['C01','莲叶听鱼','翻尾石鱼一动不动。山花看了好久，荷叶下又钻出一条会动的。','和山花看鱼','西南湾 · 远望北岸四斋',2,2],
   ['C06','蓝荫寻伴','沿南岸往东。芦苇晃了一下，先探出一条黑尾巴，才是仙草。','向仙草招手','南岸林径',1,3],
-  ['D05','一岛秋光','转过东南角，夕阳给鲁斯亭镶了金边。仙草的目光追着一片落叶。','接一片落叶','东岸 · 西望湖心岛',1,4],
-  ['E07','柳岸归舟','石舫静静泊在柳下。到了五孔平桥边，我和仙草一起等到第一颗星。','等一等暮色','东北岸 · 岛桥与石舫',1,5]
+  ['E07','柳岸归舟','绕过东岸，五孔桥那边，石舫静静泊在柳下。仙草听见了第一声晚钟。','和仙草听晚钟','东北岸 · 岛桥与石舫',1,5],
+  ['D05','一岛秋光','沿北岸回望，夕阳给鲁斯亭镶了金边。仙草追着一片叶子，扑进了秋天。','接一片落叶','北岸 · 回望湖心岛',1,4],
+  ['W01','西门秋灯','走到西门，银杏叶落了一地。吹雪把脸贴进我的手心，身后的灯一盏盏亮了。','向吹雪伸手','西校门 · 银杏树下',3,0]
  ].map(([id,title,note,action,place,coat,pose],i)=>({id,title,note,action,place,coat,pose,x:start+i*step+640}))
  // Local lighting changes with tree cover. Time of day is tracked separately by the game.
- const keys=[[-4320,'pine'],[-3500,'jade'],[-3020,'shadow'],[-2260,'jade'],[-1090,'shadow'],[-230,'jade'],[0,'jade'],[870,'jade'],[1870,'shadow'],[2450,'shadow'],[3260,'pine'],[4130,'blue'],[4840,'blue'],[5630,'lakeblue'],[6410,'blue'],[6890,'blue'],[7590,'dusk'],[8460,'plum'],[9010,'plum'],[9760,'gold'],[10680,'washed']]
+ const keys=[
+   [-6480,'pine'],[-5660,'jade'],[-5060,'shadow'],[-4320,'aqua'],[-3590,'jade'],
+   [-3000,'pine'],[-2160,'apricot'],[-1360,'pine'],[-910,'shadow'],[-230,'jade'],
+   [0,'jade'],[870,'jade'],[1870,'shadow'],[2450,'shadow'],[3260,'pine'],[4130,'blue'],
+   [4840,'blue'],[5630,'lakeblue'],[6410,'blue'],[7060,'blue'],[7940,'blue'],
+   [8620,'clear'],[9290,'apricot'],[9870,'maple'],[10690,'plum'],[11040,'plum'],
+   [11730,'maple'],[12410,'ginkgo'],[12960,'ginkgo']
+ ]
  const palette=(x,table)=>{
   let i=0;while(i+2<keys.length&&x>keys[i+1][0])i++
   const a=keys[i],b=keys[i+1],p=table[a[1]],q=table[b[1]],k=smooth(a[0],b[0],x)

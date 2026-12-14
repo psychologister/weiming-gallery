@@ -193,6 +193,14 @@
       brush(t, 670, .43, .093);
       glide(t, 341, 704, .151, .053);
       glide(t + .17, 451, 811, .115, .031);
+    } else if(type==='bell'){
+      for(const [hz,level] of [[392,.068],[784,.024],[1179,.014],[1955,.007]]){
+        glide(t,hz,hz*.999,3.8,level)
+        glide(t+1.61,hz,hz*.999,2.41,level*.53)
+      }
+    } else if(type==='paper'){
+      brush(t,1450,.36,.065)
+      glide(t+.21,660,988,.6,.025)
     } else if (type === 'photo') {
       brush(t, 830, .07, .16);
       brush(t + .064, 1570, .055, .073);

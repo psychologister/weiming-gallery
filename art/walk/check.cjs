@@ -20,7 +20,10 @@ function advance(g,secs,velocity=0,inspect=()=>{}){
  }
 }
 assert.equal(new Set(N.names).size,5)
-assert.equal(R.scenes.length,8)
+assert.equal(R.scenes.length,10)
+assert.deepEqual(R.scenes.slice(-3).map(s=>s.id),['E07','D05','W01'])
+assert.equal(R.scenes.at(-1).x-640,R.length)
+assert.equal(new Set(R.scenes.map(s=>s.id)).size,R.scenes.length)
 for(const page of R.scenes){
  const g=start(page.x-70),q=g.cats.find(q=>q.coat===page.coat)
  assert(g.x>q.lo&&g.x<q.hi,page.id)
@@ -38,7 +41,7 @@ for(const page of R.scenes){
  assert.equal(N.snapshot(g.cats)[q.coat].visits,1)
 }
 {
- const g=start(-3750),q=g.cats[0]
+ const g=start(-5910),q=g.cats[0]
  const states=new Set()
  advance(g,18,83,()=>{
     if(q.pose.run>.8)states.add('run')
@@ -62,4 +65,4 @@ for(const page of R.scenes){
  q.interactions=2
  assert(N.willing(N.make(7050,N.snapshot(g.cats)).find(q=>q.coat===1)))
 }
-console.log('8 scenes / 5 cats · movement, boundaries, waiting, contact, ripples and memory OK')
+console.log('10 scenes / 5 cats · movement, boundaries, waiting, contact, ripples and memory OK')

@@ -49,7 +49,7 @@ function elevation(C,x,y,width,w,h,paint){
   })
 }
 
-// 手绘「北京大学」四字，按西校门蓝匾的笔势依次从左向右排。
+const {inscription}=require('./inscription.cjs')
 function plaque(C,{r,f,l,group}){
   r('#372b48',-54,90,108,39)
   r('#a66649',-55,87,110,39)
@@ -62,17 +62,7 @@ function plaque(C,{r,f,l,group}){
   r('#f9d48a',-48.8,90.7,97.6,28.6)
   r('#303659',-47.8,91.7,95.6,26.6)
   r('#304d7d',-46.7,93.2,93.4,24.2)
-  const letters=[
-    'M7 3Q12 5 10 11L9 27Q7 29 7 22L4 25L1 22L7 19L8 13L1 15L0 13L8 11Q9 7 7 3Z M14 4Q18 4 17 9L16 15Q22 11 23 7L26 9Q25 12 16 17C15 23 18 24 24 21L27 16Q28 23 26 24Q18 27 14 23Q12 20 14 12Z',
-    'M11 0Q18 1 16 6L13 6Z M2 10Q11 8 20 5L24 6Q23 8 15 9L4 12Z M7 13L10 13Q18 9 20 11L21 12L17 16L18 17L10 19L9 18ZM10 14L11 17L15 15L17 12Z M13 18Q16 19 15 26L13 29L8 26L12 26Z M7 20Q7 26 2 26L2 24Z M18 19Q26 20 25 24L23 25Z',
-    'M2 14L12 11Q13 5 11 1Q17 0 16 6L15 10L25 6L28 8L26 9L15 13Q12 25 1 28Q9 22 11 14L3 17Z M15 14Q21 20 29 22Q28 25 23 24Q18 23 15 14Z',
-    'M2 6Q9 7 7 11Q4 11 2 6Z M9 3Q15 4 13 9Q10 8 9 3Z M22 0L26 2Q23 7 16 10Z M2 13L4 12L21 9Q27 8 28 12L22 16L23 11L5 14L3 18L1 17Z M8 16L17 13L20 15L14 19L15 20L26 18L28 20L16 22C17 29 14 31 8 26L13 26L13 22L2 25L0 23L12 20L11 19L15 16L9 18Z'
-  ]
-  letters.forEach((d,i)=>group(()=>{
-    C.translate(-44+i*22.4,95-i*.28);C.scale(.72,.76)
-    C.fillStyle='#ffe298';C.fill(new Path2D(d),'evenodd')
-    l('#ffdc8a',d,.5)
-  }))
+  inscription(C,-39.5,93.85,79,22.53,'#ffe19a')
 }
 
 // 校友门 https://zys.pku.edu.cn/wwbh/wwxx/6bazys404.htm
@@ -481,4 +471,4 @@ function secondHall(C,x,y,width=850){
   })
 }
 
-module.exports={westGate,secondHall}
+module.exports={westGate,secondHall,elevation}
