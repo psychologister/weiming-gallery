@@ -20,9 +20,12 @@ function advance(g,secs,velocity=0,inspect=()=>{}){
  }
 }
 assert.equal(new Set(N.names).size,5)
-assert.equal(R.scenes.length,12)
-assert.deepEqual(R.scenes.slice(-5).map(s=>s.id),['Y01','Y66','R01','H01','S01'])
+assert.equal(R.scenes.length,11)
+assert.deepEqual(R.scenes.slice(-4).map(s=>s.id),['Y66','R01','H01','S01'])
 assert.equal(R.scenes.at(-1).x-640,R.length)
+assert.equal(R.scenes[7].x-640,R.gardenX)
+assert.equal(R.scenes[9].pose,6)
+assert(R.scenes.every((p,i)=>i===0||p.x>R.scenes[i-1].x+640))
 assert.equal(new Set(R.scenes.map(s=>s.id)).size,R.scenes.length)
 const fs=require('node:fs'),path=require('node:path')
 const dir=path.join(__dirname,'../../walk/lake/planes.js')
@@ -77,4 +80,4 @@ for(const page of R.scenes){
  q.interactions=2
  assert(N.willing(N.make(7050,N.snapshot(g.cats)).find(q=>q.coat===1)))
 }
-console.log('12 scenes / 5 cats · movement, boundaries, waiting, contact, ripples and memory OK')
+console.log('11 scenes / 5 cats · movement, boundaries, waiting, contact, ripples and memory OK')

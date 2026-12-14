@@ -1,7 +1,7 @@
 ;(function(){
 'use strict'
-const $=s=>document.querySelector(s),R=LakeRoute,N=LakeCats,{start,step,length,clamp,smooth,scenes,ground}=R
-const {round,cos,sin,abs,min,max,PI,sign}=Math, TAU=2*PI, audio=LakeSound
+const $=s=>document.querySelector(s),R=LakeRoute,N=LakeCats,{start,length,clamp,smooth,scenes,ground}=R
+const {abs,min,max,PI,sign}=Math, TAU=2*PI, audio=LakeSound
 const canvas=$('#lake'),hud=$('#hud'),book=$('#journal'),touch=matchMedia('(pointer:coarse)').matches
 const icons={
  book:'M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19ZM12 6V21',
@@ -34,10 +34,13 @@ const easing=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt))
 const approach=(a,b,d)=>a+clamp(b-a,-d,d)
 const total=scenes.length,last=total-1
 const target=i=>scenes[i].x-70
-const closest=()=>clamp(round((g.x-start-570)/step),0,last)
+const closest=()=>{
+ for(let i=0;i<last;i++)if(g.x<(target(i)+target(i+1))*.5)return i
+ return last
+}
 const here=()=>abs(g.x-target(closest()))<322?closest():-1
 const size=()=>arr.filter(Boolean).length
-const storage='lake-campus-v5'+(R.west?'-west':'')
+const storage='lake-garden-v6'+(R.west?'-west':'')
 function save(){
  const record={x:g.x,furthest:g.furthest,memories:arr,cats:N.snapshot(g.cats),night:g.night,home:g.home}
  try{localStorage.setItem(storage,JSON.stringify(record))}catch{}
@@ -216,7 +219,7 @@ function walk(dt){
  if(abs(g.camera-destination)<.02)g.camera=destination
  const dusk=.83*smooth(length-1180,length+568,g.furthest)
  g.night=approach(g.night,g.home?1:dusk,dt*.205)
- if(g.finale&&g.t>g.finale){g.finale=0;words('十二次停步，五位朋友。天黑了。',3.1);save();openBook()}
+ if(g.finale&&g.t>g.finale){g.finale=0;words('十一次停步，五位朋友。天黑了。',3.1);save();openBook()}
  g.splashes=g.splashes.filter(r=>g.t-r.t<2.21)
  audio.step(g.progress,g.move,landing)
  if(duration>3.1){save();duration=0}
@@ -250,7 +253,7 @@ function page(which){
    view.querySelector('p').textContent=scenes[which].note
    guide.hidden=false;guide.textContent='返回手记';guide.onclick=()=>page(-1);return
  }
- $('#bookTitle').textContent=size()===total?(R.west?'从二教到西门，天黑了':'从二教到西南门，天黑了'):'沿途的十二个瞬间'
+ $('#bookTitle').textContent=size()===total?(R.west?'从二教到西门，天黑了':'从二教到西南门，天黑了'):'沿途的十一个瞬间'
  shelf.replaceChildren()
  for(let i=0;i<total;i++){
    const b=document.createElement('button'),item=scenes[i]
@@ -266,7 +269,7 @@ function page(which){
    }
    b.classList.toggle('here',closest()===i);shelf.append(b)
  }
- $('#tips').textContent=(size()===total?'十二张照片都收好了。点开照片，看看这五位朋友。这是一份跨越不同年份的燕园回忆。':(touch?'按住左右箭头行走，点猫咪互动。':'按住 ← → 或 A / D 行走，Shift 加速，E 与猫互动，空格自动漫步。')+'在十二处风景与猫停留，留下一张照片。点未收集的格子，沿路走到那里。')+(touch?' 点相机保存画面。':' P 拍照，H 隐藏界面，M 打开手记。')
+ $('#tips').textContent=(size()===total?'十一张照片都收好了。点开照片，看看这五位朋友。这是一份跨越不同年份的燕园回忆。':(touch?'按住左右箭头行走，点猫咪互动。':'按住 ← → 或 A / D 行走，Shift 加速，E 与猫互动，空格自动漫步。')+'在十一处风景与猫停留，留下一张照片。点未收集的格子，沿路走到那里。')+(touch?' 点相机保存画面。':' P 拍照，H 隐藏界面，M 打开手记。')
  guide.hidden=size()===total;guide.textContent='前往下一处';guide.onclick=()=>{book.close();go(nextStop())}
  const restart=$('#restart')
  restart.textContent='重新散步'
@@ -356,6 +359,10 @@ window.addEventListener('keydown',e=>{
 window.onkeyup=e=>{keys.delete(e.code);if(e.code==='KeyE')holding=false;if(e.code.startsWith('Shift'))fast=false}
 window.addEventListener('blur',()=>{holding=false;keys.clear();pointer.clear();fast=false;document.querySelectorAll('#move button').forEach(b=>b.classList.remove('down'))})
 window.addEventListener('pagehide',()=>{if(ready)save()})
+window.addEventListener('hashchange',()=>{
+ const west=location.hash==='#west'||document.documentElement.dataset.ending==='west'
+ if(west!==R.west)location.reload()
+})
 async function boot(){
  if(touch||innerWidth<1050){canvas.width=1280;canvas.height=720}
  await LakeWorld.prefetch(k=>$('#load b').style.width=(k*100)+'%')

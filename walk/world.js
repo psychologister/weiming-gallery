@@ -239,8 +239,23 @@ function renderer(canvas){
    }
    leaves()
  }
+ function lotus(){
+   const cx=661+(9*step-cam)*.90
+   if(cx<-535||cx>1815)return
+   // Clip to the rock rim, then mirror the visible glass, steps and willow trees.
+   c.save();c.beginPath()
+   c.moveTo(cx-494,395);c.lineTo(cx+494,395)
+   c.bezierCurveTo(cx+439,422,cx+497,463,cx+465,520)
+   c.lineTo(cx-466,520);c.bezierCurveTo(cx-454,487,cx-520,471,cx-494,395)
+   c.closePath();c.clip()
+   fill(grad(395,125,P.glint,P.water,P.lake),cx-535,395,1070,125)
+   reflect(395,125,.80,.85,5,1.37)
+   glow(cx+45,450,191,82,P.air,.29*(1-night*.9))
+   ripples(396,112,.90,201,[P.lake,P.white,P.glint],cx+51)
+   c.restore()
+ }
  function summerMotes(g,age){
-   const cx=640-(cam-6*step)*.88
+   const cx=640-(cam-9*step)*.88
    if(cx<-350||cx>1630)return
    const play=g.event.pose===6&&age>0?smooth(0,1.21,age)*(1-smooth(2.12,4.21,age)):0
    for(let j=0;j<3;j++){
@@ -259,9 +274,9 @@ function renderer(canvas){
    }
  }
  function windmill(g,age){
-   const base=674+(7*step-cam)*.78
+   const base=835+(LakeRoute.gardenX-cam)*.78
    if(base<-361||base>1689)return
-   const x=base+118,y=356
+   const x=base-119,y=356
    const gust=age<0?0:smooth(.09,3.52,age)
    fill('#554144',x-1,353,3,84)
    fill('#ffe0ac',x,355,1,80)
@@ -408,6 +423,8 @@ function renderer(canvas){
      plane('orchard')
      if(cam>end-3490)plane('ginkgo')
      plane('homes')
+     lotus()
+     plane('walls')
      windmill(g,a.pose===8?age:-1)
    }
    if(cam>end-3490){
@@ -450,10 +467,11 @@ function renderer(canvas){
    if(cam>10500){
       plane('arbours')
       beams(705-(cam-step*6)*.42,(1-smooth(70,1180,abs(cam-step*6)))*.77*(1-night),-1)
-      beams(482-(cam-step*7)*.4,(1-smooth(83,980,abs(cam-step*7)))*.39*(1-night),1)
+      beams(529-(cam-LakeRoute.gardenX)*.4,(1-smooth(83,980,abs(cam-LakeRoute.gardenX)))*.57*(1-night),1)
+      beams(486-(cam-step*9)*.32,(1-smooth(41,1090,abs(cam-step*9)))*.65*(1-night),1)
    }
    if(cam>end-3200)plane('avenue')
-   if(cam>11100)summerMotes(g,age)
+   if(cam>18100)summerMotes(g,age)
    const tail=max(1-smooth(-775,-185,g.x),smooth(7760,8410,g.x)),side=cam<-280?1:2*smooth(9280,10180,cam)-1
    if(tail>.04){
      c=bank;c.setTransform(s,0,0,s,0,0);c.clearRect(0,0,1280,720)

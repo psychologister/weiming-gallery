@@ -1,12 +1,12 @@
 # 未名湖 · 陪猫走到天黑
 
-**[下载游戏与源码 ZIP](https://github.com/psychologister/weiming-gallery/archive/refs/heads/feat/lakeside-walk.zip)**　·　[玩法与十二景设计](walk/README.md)　·　[游戏源码](walk/)　·　[分层绘景](art/walk/)
+**[下载游戏与源码 ZIP](https://github.com/psychologister/weiming-gallery/archive/refs/heads/feat/lakeside-walk.zip)**　·　[玩法与十一景设计](walk/README.md)　·　[游戏源码](walk/)　·　[分层绘景](art/walk/)
 
 解压后双击 **`walk/play.html`** 即可离线试玩。也可以只把这个文件发给同学。空格自动漫步，A / D 或方向键行走，E 和猫互动，M 翻看手记，P 保存照片。
 
-在二教花架下遇见扭蛋机。穿过树荫看塔影，沿湖走过石舫和鲁斯亭，再去燕南园看风车。黄昏时回到北岸，经过小红楼与校史馆，在西南门和吹雪道晚安。全程十二景，自动漫步约 5 分 57 秒。查看[五只猫的来处与校园取景](walk/fieldnotes.md)。
+在二教花架下遇见扭蛋机。穿过树荫看塔影，沿湖走过石舫和鲁斯亭，从燕南园的花墙边绕到小院看风车。黄昏时回到北岸，经过小红楼与校史馆前的荷池，在西南门和吹雪道晚安。全程十一景，自动漫步约 5 分 52 秒。查看[五只猫的来处与校园取景](walk/fieldnotes.md)。
 
-![陪猫走到天黑 · 十二景预览](walk/preview.jpg)
+![陪猫走到天黑 · 十一景预览](walk/preview.jpg)
 
 ---
 

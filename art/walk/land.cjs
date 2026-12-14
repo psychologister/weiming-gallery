@@ -12,7 +12,8 @@ colors.ginkgo=Object.fromEntries('414775 ffac76 b47870 975454 773945 452942 1919
 const blend=(a,b,t)=>Object.fromEntries(fields.map(k=>[k,route.mix(colors[a][k],colors[b][k],t)]))
 colors.honey={...blend('gold','apricot',.38),sky:'#879ea9',air:'#ffcb83',mist:'#b17d59',mid:'#6c633e',leaf:'#96a347',fresh:'#dea639',tip:'#fff1a3'}
 colors.claret={...blend('maple','gold',.4),sky:'#736b92',air:'#ffbf80',mist:'#c27968',leaf:'#ae6238',fresh:'#f8a537'}
-colors.orchard={...blend('clear','gold',.37),sky:'#45467e',air:'#ffb484',mist:'#926f7e',mid:'#4c5454',dark:'#233747',leaf:'#92894f',fresh:'#e89d41',tip:'#ffe090'}
+// Retain the green reflection in the pond, with a last strip of apricot sky.
+colors.pool={...colors.jade,sky:'#606981',air:'#ffce94',mist:'#859a77',far:'#64776c',sun:'#ffdc98'}
 const scale=1.25
 const manifest={colors,scale,planes:[]}
 const {abs,floor,max,min,round,sin,cos}=Math

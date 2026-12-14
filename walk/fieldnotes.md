@@ -30,9 +30,11 @@
 
 这是一条为横向散步编排的画轴。湖边到燕南园、经静园折回北岸、再向西南门走的路程和转向都压缩在树荫里。楼与楼的距离、朝向和季节按画面调整，不能据此导航。
 
-## 燕南园与 66 号院
+## 燕南园的几处院落
 
-[燕南园保护记录](https://zwb.pku.edu.cn/zwdt/xwdt/50120zwb377207.htm)写到中心绿地和园路。[西北入口的双碑与虎皮墙](https://news.pku.edu.cn/info/2981/2640251.htm)在游戏里和绿地落在同一幅画面中。蜻蜓飞过后，一条小路向院内弯去。
+燕南园只留一个拍照点。走进树荫后，先看见灰瓦廊屋，转过花墙才看到后方的山墙和另一座小院。沿途岔路与竹丛根据[燕南园保护记录](https://zwb.pku.edu.cn/zwdt/xwdt/50120zwb377207.htm)中的绿地和园路设计。
+
+54 号和 56 号的窗格、瓦顶与藤蔓参考[北京日报的燕南园历史建筑图册](https://news.bjd.com.cn/2025/08/05/11260532.shtml)。57 号三松堂的院门、石狮与镂空砖墙参考[北大基建工程部的修缮实拍](https://jjgcb.pku.edu.cn/gcdt/1059jjgcb67406.htm)。几座建筑在画轴上错开远近，位置按取景需要调整。
 
 [北大 66 号院照片](https://newsen.pku.edu.cn/Uploads/Bden/Picture/2024/05/09/u663c383e1fc22.png)和[院子的全景](https://www.chinawriter.com.cn/n1/2024/0109/c404063-40155185.html)提供了三拱廊、窗框与院内花木的参照。院子里有一架为这段互动加的小风车，和仙草一起停下时，风会把它吹转。
 
@@ -40,7 +42,7 @@
 
 北大房地产管理部的[《德才均备斋》](https://fdcb.pku.edu.cn/yyww/wwxx/82e220f0dcec490a85efc08fd8b140c0.htm)列出红一楼、红二楼的名称。这一幕按[北岸建筑实景](https://fdcb.pku.edu.cn/images/2025-08/1f0b7ca9e06a4d299eac8f4e65b95195.jpg)画了德斋与才斋的山墙、灰瓦和双层红廊，收紧两楼距离，在中间留出纸飞机飞过的位置。
 
-校史馆的[位置和沿革](https://www.xsg.pku.edu.cn/about.html)见馆方介绍。对照[校史馆照片](https://www.xsg.pku.edu.cn/Uploads/Bdxsg/Picture/2019/12/12/s5df23776f075c.jpg)和[基建工程部照片](https://jjgcb.pku.edu.cn/images/content/2018-05/20240427163030480699.jpg)绘制长屋檐、玻璃门厅、台阶、侧门和种植台。游戏前景以草坪接上树荫步道，方便看清建筑全貌。
+校史馆的[位置和沿革](https://www.xsg.pku.edu.cn/about.html)见馆方介绍。对照[校史馆照片](https://www.xsg.pku.edu.cn/Uploads/Bdxsg/Picture/2019/12/12/s5df23776f075c.jpg)和[基建工程部照片](https://jjgcb.pku.edu.cn/images/content/2018-05/20240427163030480699.jpg)绘制长屋檐、玻璃门厅、台阶、侧门和种植台。为了让门厅和台阶的倒影能完整入画，游戏把荷花池拉近了建筑。石岸、睡莲和红蜻蜓与倒影分层绘制。
 
 ## 两个校门
 
