@@ -2,7 +2,7 @@
    Water mirrors the current frame. No actor, bird or highlight is baked into a reflection. */
 ;(function(){
 'use strict'
-const {clamp,smooth,mix,palette,step,ground,surface:Y}=LakeRoute
+const {clamp,smooth,mix,palette,step,length:end,ground,surface:Y}=LakeRoute
 const {cos,sin,abs,min,max,floor,round,PI}=Math,tau=2*PI
 const {planes,colors,scale}=LakeData
 const images=new Map(),layers=Object.fromEntries(planes.map(p=>[p.name,p]))
@@ -31,7 +31,7 @@ function inMoonlight(name,source){
  const ctx=out.getContext('2d')
  ctx.drawImage(source,0,0)
  const img=ctx.getImageData(0,0,out.width,out.height),p=img.data
- const warm=/^(west|avenue|ginkgo)/.test(name)
+ const warm=/^(west|side|avenue|ginkgo)/.test(name)
  const far=/^hills/.test(name), stone=/^path|^lane/.test(name)
  const ramp=far?[[16,41,84],[22,54,114],[39,77,142],[93,139,203],[166,205,244]]:
    stone?[[2,9,31],[12,25,56],[34,56,99],[93,133,188],[183,226,255]]:
@@ -52,7 +52,7 @@ function inMoonlight(name,source){
      let k=warm?.24:0
      const amber=smooth(14,62,r-b)*smooth(59,171,r)
      k+=amber*(warm?.73:stone?.76:.64)
-     if(name.startsWith('west'))k=max(k,.58)
+     if(name.startsWith('west')||name.startsWith('side'))k=max(k,.58)
      p[i]+=(r-p[i])*k;p[i+1]+=(g-p[i+1])*k;p[i+2]+=(b-p[i+2])*k
    }
  }
@@ -85,7 +85,7 @@ function renderer(canvas){
        c.globalAlpha=night
        c.drawImage(inMoonlight(file,src),4*scale,0,w*scale,height*scale,a/s,y,(b-a)/s,height)
        c.globalAlpha=1
-     }else if(cam>10900&&warm&&!nightTiles.has(file)){
+     }else if(cam>end-2250&&warm&&!nightTiles.has(file)){
        warm=false;inMoonlight(file,src)
      }
    }
@@ -221,7 +221,7 @@ function renderer(canvas){
     // Five drifting local groups. Leaves retain their coordinates on a reversal.
     for(let j=0;j<61;j++){
       const [a,b,d,e]=dust[j]
-      const x=-6410+a*5520-cam+49*sin(t*1.21+j)
+      const x=-2100+a*1920-cam+49*sin(t*1.21+j)
       if(x<-50||x>1330)continue
       const y=(b*603+t*(14+21*e))%603-41
       c.save();c.translate(x,y);c.rotate(1.8*cos(j+t*.81)+j)
@@ -239,19 +239,8 @@ function renderer(canvas){
    }
    leaves()
  }
- // The museum's pond mirrors the actual glass and the changing tree line.
- function lotus(){
-   const cx=661-(cam+2*step)*.9
-   if(cx<-551||cx>1831)return
-   c.save();c.beginPath();c.rect(cx-551,395,1102,112);c.clip()
-   fill(grad(395,112,P.glint,P.water,P.lake),cx-551,395,1102,112)
-   reflect(395,110,.8,.85,5,1.37)
-   glow(cx+45,447,191,82,P.air,.29)
-   ripples(396,98,.9,195,[P.lake,P.white,P.glint],cx+51)
-   c.restore()
- }
  function summerMotes(g,age){
-   const cx=640-(cam+2*step)*.88
+   const cx=640-(cam-6*step)*.88
    if(cx<-350||cx>1630)return
    const play=g.event.pose===6&&age>0?smooth(0,1.21,age)*(1-smooth(2.12,4.21,age)):0
    for(let j=0;j<3;j++){
@@ -269,6 +258,23 @@ function renderer(canvas){
      oval(6,-.6,1.5,1.3,'#ffbd61');c.restore()
    }
  }
+ function windmill(g,age){
+   const base=674+(7*step-cam)*.78
+   if(base<-361||base>1689)return
+   const x=base+118,y=356
+   const gust=age<0?0:smooth(.09,3.52,age)
+   fill('#554144',x-1,353,3,84)
+   fill('#ffe0ac',x,355,1,80)
+   c.save();c.translate(x,y)
+   c.rotate(t*.93+.38*sin(t*1.42)+gust*4*tau)
+   for(const [col,fold] of [['#e64f3f','#ffa750'],['#ffbf55','#ffe8ae'],['#3f979b','#92dbcc'],['#9f5a8e','#ef91ae']]){
+     shape([0,0,-10,-8,-9,-22,8,-19],col)
+     shape([0,0,-9,-22,1,-15,4,-4],fold)
+     c.rotate(PI*.5)
+   }
+   oval(0,0,3.7,3.7,'#fff5be');c.restore()
+   if(gust>0&&gust<1)glow(x,y,41,41,'#ffe174',.42*sin(gust*PI))
+ }
  function paperFlight(px,py,age){
    const a=smooth(.57,3.72,age),m=smooth(.36,.66,age)*(1-smooth(3.5,4.1,age))
    if(!m)return
@@ -284,7 +290,7 @@ function renderer(canvas){
  // The warm lights sit just inside the bays. They light the street and the
  // falling leaves independently of the moonlight on the roof and forest.
  function lanterns(){
-   const x=652+(6*step-cam)*.78,light=smooth(.03,.92,night)
+   const x=652+(end-cam)*.78,light=smooth(.03,.92,night)
    if(x>1920)return
    for(const d of [-1,1]){
      const a=x+203*d,h=256,lit=smooth(d<0?.28:.61,d<0?.72:.99,night)
@@ -304,10 +310,23 @@ function renderer(canvas){
    }
    glow(x,387,83,82,'#ffb55c',.35*light)
  }
+ function windowLight(){
+   const x=649+(end-cam)*.78
+   if(x>1710)return
+   const lit=smooth(.11,.99,night)
+   for(let dx of [-55.76,85.28]){
+     glow(x+dx,313,61,65,'#ff8734',lit*.68)
+     glow(x+dx,313,21,22,'#ffca6d',lit*.89)
+     oval(x+dx,312,3,4,'#fff7c0',lit)
+     glow(x+dx,476,78,36,'#ffb862',lit*.41)
+   }
+   glow(x-199,318,109,122,'#ffab4c',lit*.34)
+   glow(x-199,454,103,27,'#ffbc62',lit*.37)
+ }
  function leaves(){
    if(cam<9030)return
-   for(let i=0;i<79;i++){
-     const a=dust[55+i],x=9670-cam+a[0]*4680
+   for(let i=0;i<85;i++){
+     const a=dust[55+i],x=(i<39?9780+a[0]*5420:end-5900+a[0]*7200)-cam
      if(x<-144||x>1427)continue
      const y=(a[1]*640+t*(24+31*a[2]))%640-44
      c.save();c.translate(x+54*sin(t*.94+i),y);c.rotate(.71*sin(t*1.28+i)+i)
@@ -329,7 +348,7 @@ function renderer(canvas){
    const a=g.event,age=t-a.at,active=age>0&&age<4.2
    const burst=i=>active&&a.pose===i?smooth(.22,2.1,age)*(1-smooth(2.4,4.2,age)):0
    const pose=g.kneel>=0?a.pose:-1
-   const sunY=66+84*g.progress+28*smooth(.75,.89,g.progress)
+   const sunY=105+68*smooth(8540,10800,cam)
    const sunX=714-(cam-step*5)*.33
    const disk=smooth(9430,10420,cam)*(1-smooth(11180,11935,cam))*(1-night)
    const gap=1-smooth(150,950,min(abs(cam-step),abs(cam-3*step)))
@@ -349,8 +368,8 @@ function renderer(canvas){
      for(let i=11;i<97;i++){const [x,y,z]=dust[i];star((x*1510+4530-cam*.06)%1510,y*201,.61+1.11*z,night*(.48+.4*sin(t*.83+i)))}
    }
    if(night>.06&&cam>7750){
-     const bend=smooth(9600,12150,cam)
-     const mx=(786+.17*(8640-cam))*(1-bend)+(678+.15*(12960-cam))*bend
+     const bend=smooth(9600,end-810,cam)
+     const mx=(786+.17*(8640-cam))*(1-bend)+(678+.15*(end-cam))*bend
      const my=102-14*night-26*bend
      glow(mx,my,129,125,'#6bc8ff',night*.41);glow(mx,my,53,56,'#fff3bc',night*.38)
      c.save();c.translate(mx,my);c.rotate(.55)
@@ -385,8 +404,14 @@ function renderer(canvas){
      c=bank;c.setTransform(s,0,0,s,0,0)
      c.clearRect(0,0,1280,720)
    }
-   if(cam>9570){
-     plane('ginkgo');plane('west');lanterns()
+   if(cam>10100){
+     plane('orchard')
+     if(cam>end-3490)plane('ginkgo')
+     plane('homes')
+     windmill(g,a.pose===8?age:-1)
+   }
+   if(cam>end-3490){
+     if(LakeRoute.west){plane('west');lanterns()}else{plane('side');windowLight()}
    }
    plane('wood')
    beams(790-(cam-step)*.48,(1-night*.91)*(1-smooth(200,1090,abs(cam-step))),-1)
@@ -414,15 +439,21 @@ function renderer(canvas){
    }
    plane('path')
    if(cam<385){
-     plane('garden');plane('campus');lotus();plane('court');plane('lane')
+     plane('garden');plane('campus');plane('court');plane('lane')
      const shaft=(stepNumber,x,side,amount)=>{
        const d=cam+stepNumber*step
        beams(x-d*.24,(1-smooth(39,1140,abs(d)))*amount*(1-night),side)
      }
-     shaft(3,826,-1,.69);shaft(2,443,1,.51);shaft(1,840,-1,.65)
-     if(cam<-920){gladeGarden(g);summerMotes(g,age)}
+     shaft(1,826,-1,.69)
+     if(cam<100)gladeGarden(g)
    }
-   if(cam>9820)plane('avenue')
+   if(cam>10500){
+      plane('arbours')
+      beams(705-(cam-step*6)*.42,(1-smooth(70,1180,abs(cam-step*6)))*.77*(1-night),-1)
+      beams(482-(cam-step*7)*.4,(1-smooth(83,980,abs(cam-step*7)))*.39*(1-night),1)
+   }
+   if(cam>end-3200)plane('avenue')
+   if(cam>11100)summerMotes(g,age)
    const tail=max(1-smooth(-775,-185,g.x),smooth(7760,8410,g.x)),side=cam<-280?1:2*smooth(9280,10180,cam)-1
    if(tail>.04){
      c=bank;c.setTransform(s,0,0,s,0,0);c.clearRect(0,0,1280,720)
@@ -461,7 +492,7 @@ function renderer(canvas){
        if(f>0&&f<1)star((g.partner?.x??a.x)-cam+(a1-.5)*f*193,ground(a.x)-45-f*(54+91*d),2.5*sin(f*PI)+.5,sin(PI*f))
      }
    }
-   plane('front');if(cam<320)plane('border')
+   plane('front');if(cam<320)plane('border');if(cam>10900)plane('herbs')
    const past=smooth(4300,10100,g.furthest-g.x)
    if(past>.01&&night<.99)fill(grad(0,720,'#795488','#ee8544','#2b3463'),0,0,1280,720,past*.17*(1-night))
    if(night>.001){

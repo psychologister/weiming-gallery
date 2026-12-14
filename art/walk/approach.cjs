@@ -1,36 +1,21 @@
 'use strict'
-// Three courtyards. The visitor sees the Red Building in the museum's memory.
-// Only the understorey and the path carry through from one place to the next.
+// Second teaching building to jetty. Each layer ends on an actual contour,
+// with a stone embankment and two solid branches stepping into the lake.
 const {secondHall}=require('./campus.cjs')
-const {historyMuseum}=require('./history.cjs')
-const {redHall}=require('./redhall.cjs')
 const {ground,smooth,clamp}=require('../../walk/route.js')
 const {sin,cos,abs}=Math
 module.exports=function build(plane){
  plane('garden',.6,0,548,5423,({end,here,at,leafMass,R,clump,willow,tree,mix,poly,grad,rect,dab,glow})=>{
-   const gallery=here(1),archive=here(2)
-   let P=at(gallery)
-   rect(grad(297,428,P.mist,P.far,P.air),0,306,end+34,127)
-   for(let x=0;x<end+33;x+=R(29,59)){
-     P=at(x)
-     const y=R(161,289)+55*(1-smooth(80,380,Math.min(abs(x-gallery),abs(x-archive))))
-     leafMass(x,y,R(77,126),R(78,123),mix(P.far,P.mist,R(.15,.82)),P.air,.85)
-     leafMass(x,y+120,R(68,130),R(55,108),mix(P.mid,P.mist,R(.24,.72)),P.fresh,.92)
-   }
-   for(let x=-56;x<end-56;x+=R(87,148)){
-     P=at(x)
-     if(Math.min(abs(x-gallery),abs(x-archive))>293)tree(x,405,R(12,38),R(255,460),R(-127,88),false,true)
-   }
-   glow(gallery-85,209,365,246,at(gallery).air,.53)
-   glow(archive+80,174,412,218,at(archive).air,.59)
-   for(let x=-35;x<end+30;x+=67){
-     P=at(x)
-     rect(grad(374,480,P.fresh,P.mid,P.dark),x,377,68,108)
-     leafMass(x,397,100,R(15,51),mix(P.dark,P.mid,.65),P.lime,.84)
+   for(let x=-49;x<end-385;x+=R(37,67)){
+     const P=at(x)
+     const y=R(165,262)
+     leafMass(x,y,R(87,145),R(91,122),mix(P.far,P.mist,.55),P.air,.92)
+     leafMass(x,y+133,R(101,138),R(66,138),mix(P.mid,P.mist,.45),P.fresh,.86)
+     leafMass(x,395,115,R(41,97),P.mid,P.fresh,.95)
    }
  })
  plane('campus',.78,0,460,9154,({C,here,at,R,leafMass,glow,mix,tree,rect,dab,end,meadow,poly,willow})=>{
-   const school=here(0)+23,hall=here(1)+60,red=here(2)-28
+   const school=here(0)+23
    let P=at(school)
    secondHall(C,school,423,922)
    glow(school+155,216,154,172,'#ffe1b5',.21)
@@ -39,87 +24,48 @@ module.exports=function build(plane){
      tree(x,428,R(11,29),R(240,348),z<0?-66:87,false,true)
      leafMass(x,388,108,R(51,102),mix(P.dark,P.mid,.8),P.fresh,.96)
    }
-   P=at(hall)
-   historyMuseum(C,hall,393,708)
-   glow(hall+124,284,174,91,'#ffecbb',.2)
-   for(const [x,w,h] of [[hall-418,108,229],[hall-355,68,177],[hall+334,78,144],[hall+394,148,284]]){
-     willow(x,393,w,h,mix(P.mid,P.dark,.4),P.fresh)
-   }
-   P=at(red)
-   redHall(C,red,424,728)
-   glow(red+120,283,237,147,'#ffcb86',.16)
-   for(const d of [-1,1]){
-     for(let j=0;j<6;j++){
-       const x=red+d*(228+j*36)
-       leafMass(x,410-j*10,74,41+j*11,mix(P.mid,P.dark,.26),P.fresh,.94)
-       if(j===4)tree(x,421,22,307,d*73,false,true)
-     }
-   }
-   for(let x=0;x<end-50;x+=R(38,72)){
+   for(let x=0;x<end-370;x+=R(48,86)){
+     if(abs(x-school)<399)continue
      P=at(x)
-     if(abs(x-red)<355||abs(x-school)<395||abs(x-hall)<390)continue
      tree(x,428,R(18,37),R(314,497),R(-92,115),false,true)
      leafMass(x,428-R(27,85),R(60,115),R(51,100),mix(P.mid,P.dark,.55),P.fresh,.97)
      meadow(x,429,85,R(44,77),R(.12,.68))
    }
+   at(end-310)
+   willow(end-310,418,101,171,P.mid,P.fresh)
  })
- plane('court',.9,288,248,785,({end,at,here,R,mix,poly,rect,dab,meadow,bench,bankStone,leafMass,grad,glow,clump,u,pond,line})=>{
-   const hall=here(1)+21,red=here(2)-27,school=here(0)+34
-   for(let x=-16;x<end+47;x+=14){
-     const P=at(x),k=smooth(end-205,end+64,x)
-     const sun=1-smooth(44,407,Math.min(abs(x-school),abs(x-red)))
-     if(abs(x-hall)<533)continue
-     rect(mix(P.leaf,P.lime,sun*.8),x,413+k*46,15,124)
-     if(x<end-240){
-       let color=mix(P.stone,P.air,.36+.26*sun)
-       rect(color,x,421,16,13)
+ plane('court',.9,248,300,785,({end,at,here,R,mix,poly,rect,dab,meadow,bench,bankStone,leafMass,grad,glow,clump,u})=>{
+   const school=here(0)+34
+   for(let x=-16;x<end-271;x+=14){
+     const P=at(x),k=smooth(end-805,end-280,x)
+     const sun=1-smooth(44,407,abs(x-school))
+     rect(mix(P.leaf,P.lime,sun*.8),x,413+k*69,15,126-k*75)
+     if(x<end-825){
+       rect(mix(P.stone,P.air,.36+.26*sun),x,421,16,13)
        rect(P.shade,x,433,16,5)
      }
-     if(abs(x-red)<155||abs(x-school)<182)rect(mix(P.stone,P.air,.4),x,417,15,108)
-     for(let j=0;j<27;j++)dab(x+R(-16,54),R(433+k*43,509),R(4,33),R(.57,2.4),-.013,j%2?P.ink:P.tip,R(.13,.35))
+     if(abs(x-school)<182)rect(mix(P.stone,P.air,.4),x,417,15,108)
+     for(let j=0;j<26;j++)dab(x+R(-16,27),R(433+k*56,503),R(4,33),R(.57,2.4),-.013,j%2?P.ink:P.tip,R(.13,.35))
    }
-   // Light iron railings recede into the two hedges. The central walk stays open.
-   const brick=at(red)
-   for(const s of [-1,1]){
-     for(let i=0;i<8;i++){
-       const x=red+s*(86+i*54)
-       rect(brick.ink,x-4,386,8,57);rect(brick.rock,x-6,382,12,5)
-       rect(brick.stone,x-6,381,12,2)
-       for(let j=1;j<7;j++)rect(brick.ink,x+s*7.7*j,397,2,39,.87)
-       for(const y of [396,400,431])rect(brick.ink,x,y,s*54,2.5)
-     }
+   for(let x=-10;x<end-239;x+=R(24,48)){
+     const P=at(x),k=smooth(end-746,end-236,x)
+     if(abs(x-school)<179)continue
+     if(abs(x-school)>337)leafMass(x,432+k*48,R(53,107),R(58,116)*(1-k)+16,P.dark,mix(P.leaf,P.fresh,u()),.95)
+     if(x>end-738)bankStone(x,504,R(39,86),R(24,89)*(1-k)+5,.48)
+     meadow(x,459+k*45,64,R(36,76)*(1-k)+12,R(.07,.71),1)
+     meadow(x,492+k*9,R(35,88),R(30,70)*(1-k)+11,u(),2)
    }
-   for(let x=1;x<end-48;x+=R(33,67)){
-     const P=at(x), around=Math.min(abs(x-school),abs(x-red),abs(x-hall))
-     if(abs(x-red)<117||abs(x-school)<179||abs(x-hall)<480)continue
-     if(around>337)leafMass(x,438,R(41,99),R(41,136),P.dark,mix(P.leaf,P.fresh,u()),.95)
-     meadow(x,455,63,R(29,75),R(.07,.71),1)
-     if(u()<.4)bankStone(x,457,R(23,54),R(11,28),.75)
+   const col=at(school)
+   for(let j=0;j<4;j++){
+     const reach=153+j*9
+     rect(mix(col.rock,col.stone,.49),school-reach,437+j*12,reach*2,4)
+     rect(mix(col.stone,col.air,.5),school-reach,436+j*12,reach*2,1.7)
    }
-   for(let x=-31;x<end+29;x+=R(10,26)){
-     at(x)
-     if(abs(x-hall)<470){
-       bankStone(x,504,R(24,53),R(14,23),.56)
-       if(u()<.67)meadow(x,499,R(20,48),R(14,27),u(),2)
-     }else if(abs(x-red)>142&&abs(x-school)>156)meadow(x,488,R(20,48),R(12,39),u(),2)
-     if(x>end-330)bankStone(x,495,R(24,69),R(43,99),.48)
+   for(const d of [-1,1])for(let k=0;k<7;k++){
+     const a=school+d*(153+R(-9,51))
+     meadow(a,R(453,488),R(23,49),R(17,35),R(.23,.72),2)
    }
-   for(const [center,wide] of [[school,153],[red,93]]){
-     const col=at(center)
-     for(let j=0;j<4;j++){
-       const reach=wide+j*9
-       rect(mix(col.rock,col.stone,.49),center-reach,437+j*12,reach*2,4)
-       rect(mix(col.stone,col.air,.5),center-reach,436+j*12,reach*2,1.7)
-     }
-     for(const d of [-1,1])for(let k=0;k<7;k++){
-       const a=center+d*(wide+R(-9,51))
-       meadow(a,R(453,488),R(23,49),R(17,35),R(.23,.72),2)
-     }
-   }
-   at(hall)
-   for(const [x,y,s] of [[-371,449,.85],[-228,470,.75],[-163,435,.45],[42,476,.39],[257,444,.72],[365,471,1.05]])pond(hall+x,y,s)
    at(school-292);bench(school-279,481,1.03)
-   at(red+254);bench(red+254,479,.88)
  })
  plane('lane',1,0,720,3212,({end,C,at,here,R,p,mix,poly,rect,tree,leafMass,meadow,dab,oval,clump,glow,bankStone,one,cascade,flowers})=>{
    const h=x=>ground(x-end)
@@ -139,7 +85,7 @@ module.exports=function build(plane){
    for(let j=0;j<4;j++){
      const y=(x,row)=>edge(x)+(low(x)-edge(x))*row/4
      for(let x=-95;x<end;x+=R(88,159)){
-       const P=at(x),z=1-smooth(91,621,Math.min(abs(x-686),abs(x-here(1)-32),abs(x-here(2)+64)))
+       const P=at(x),z=1-smooth(91,621,abs(x-686))
        const lit=mix(P.stone,P.sun,.33)
        const color=mix(P.shade,lit,.19+.54*z+R(-.05,.10))
        strip(x-1,171,t=>y(t,j),t=>y(t,j+1),color)
@@ -156,12 +102,12 @@ module.exports=function build(plane){
        clump(a,b,R(3,39),R(1.23,6.8),j%3===0?P.tip:P.ink,.48,R(.07,.28))
      }
    }
-   for(let j=0;j<1140;j++){
+   for(let j=0;j<468;j++){
       const x=R(0,end),P=at(x)
       dab(x,h(x)+R(-68,80),R(1.5,7.6),R(.61,2.92),R(-3,1.8),one([P.air,P.tip,P.lime,P.fresh,P.ink]),.68)
    }
    C.restore()
-   const stands=[[75,62,-38],[151,25,146],[1157,63,-87],[1303,35,117],[1590,51,-113],[1730,33,72],[1930,71,-41],[2174,59,-39],[2240,19,-66],[3342,54,-51],[3442,34,156],[3761,55,-129],[3880,51,65],[4122,43,-9],[4358,59,82],[4470,28,-112],[5428,54,96],[5590,71,-135],[5725,41,110],[5997,51,22],[6268,33,-91]]
+   const stands=[[75,62,-38],[151,25,146],[1157,63,-87],[1303,35,117],[1490,51,-113],[1625,33,72],[1816,66,-60],[1948,38,79]]
    for(const [x,w,l] of stands){
      const P=at(x),y=edge(x)+3
      tree(x,y,w,605,l,true,true)
@@ -169,7 +115,7 @@ module.exports=function build(plane){
        const a=x+R(-239,211),b=R(-64,71)
        leafMass(a,b,R(64,151),R(38,107),mix(P.ink,P.dark,R(0,1)),mix(P.leaf,P.fresh,.57),.93)
      }
-     if(x===2174||x===3342||x===5997)for(let j=0;j<5;j++)cascade(x+R(-149,96),-21,56,R(181,332),P.ink,P.fresh)
+     if(x===1816)for(let j=0;j<5;j++)cascade(x+R(-149,96),-21,56,R(181,332),P.ink,P.fresh)
      for(let j=0;j<12;j++){
        const a=x+R(-154,166)
        meadow(a,edge(a)+12,R(44,96),R(23,110),R(.12,.81),p(.54)?2:0)
