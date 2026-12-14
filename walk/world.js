@@ -96,15 +96,36 @@ function renderer(canvas){
    shape([8,0,1,8,-4,10+12*flap,-25,12+17*flap,-12,4+6*flap,-9,1],'#fffdec')
    c.restore()
  }
- function birds(i,burst){
-   const x=640-(cam-step*i)*.84
+ function birds(burst){
+   const x=640-(cam-step)*.84
    if(x<-526||x>1835)return
-   let k=i===1?1:-1
+   const k=1
    for(let j=0;j<5;j++){
      const q=t*.64+j*1.8
      const u=x+k*(sin(t*.41+j*.18)*84+(j-2)*122)+burst*k*(392+j*29)
      const v=206+sin(j*3.76)*47+cos(q)*19-burst*223
-     bird(u,v,(i===1?1.09:.81)*(.92+.27*sin(j*1.3)),k,t*4.55+j)
+     bird(u,v,1.09*(.92+.27*sin(j*1.3)),k,t*4.55+j)
+   }
+ }
+ // The second grove is quieter. A few pale moths scatter out of the reeds
+ // when the visitor emerges, then settle again into the shaft of evening light.
+ function glade(burst){
+   const center=656-(cam-3*step)*.91
+   if(center<-480||center>1740)return
+   for(let j=0;j<10;j++){
+      const [a,b,d,e]=dust[j+69]
+      const u=t*(.6+.3*d)+j*4
+      const x=center+(a-.5)*696+sin(u)*37+burst*(a-.45)*174
+      const y=372-b*174+cos(u*1.27)*27+sin(u*2.3)*10-burst*(44+87*d)
+      const z=.35+d*.65
+      const flap=.18+.82*Math.abs(sin(8.3*t+9*j))
+      if(x<0||x>1280)continue
+      c.save();c.translate(x,y);c.rotate(-.42+.44*cos(u));c.scale(z,z)
+      glow(0,-3,31,24,'#bcecff',.23+.14*flap)
+      c.scale(flap,1)
+      shape([0,0,-12,-8,-10,-1,-4,3,-8,6,-3,7,0,3,5,6,8,3,5,1,11,-5,10,-11,3,-6],'#d2f0ff',.9)
+      shape([0,0,-6,-5,-4,0,0,4,4,0,6,-7],'#ffffda')
+      c.restore()
    }
  }
  function koi(x,y,z,k,a,orange){
@@ -170,7 +191,7 @@ function renderer(canvas){
    const burst=i=>active&&a.id===i?smooth(.22,2.1,age)*(1-smooth(2.4,4.2,age)):0
    const pose=g.kneel>=0?a.id:-1
    const sunY=69+92*g.progress+32*smooth(.75,.89,g.progress)
-   const sunX=792-(cam-step*4)*.33
+   const sunX=714-(cam-step*4)*.33
    const disk=smooth(7510,8170,cam)*(1-smooth(9300,10220,cam))*(1-smooth(.876,.964,g.progress))
    const gap=1-smooth(150,950,min(abs(cam-step),abs(cam-3*step)))
    const east=816-384*smooth(2180,4120,cam)
@@ -187,6 +208,14 @@ function renderer(canvas){
    if(night>0){
      fill(grad(0,Y,'#303069','#644f88','#ec8b90'),0,0,1280,Y,.78*night)
      for(let i=11;i<97;i++){const [x,y,z]=dust[i];star((x*1510+4530-cam*.06)%1510,y*201,.61+1.11*z,night*(.48+.4*sin(t*.83+i)))}
+   }
+   if(night>.06&&cam>8450){
+     const mx=786+.23*(10800-cam),my=102-14*night
+     glow(mx,my,82,74,'#ffedc2',night*.24)
+     c.save();c.translate(mx,my);c.rotate(.55)
+     c.beginPath();c.arc(0,0,19,-PI*.6,PI*.6)
+     c.bezierCurveTo(12,11,12,-11,-5.87,-18.07)
+     c.fillStyle='#fff8d8';c.globalAlpha=night*.94;c.fill();c.restore()
    }
    if(a.id===5&&age<6.2){
      const k=smooth(.25,4.9,age)
@@ -218,8 +247,8 @@ function renderer(canvas){
    plane('wood')
    beams(790-(cam-step)*.48,1-smooth(200,1090,abs(cam-step)),-1)
    beams(424-(cam-3*step)*.48,1-smooth(200,1100,abs(cam-3*step)),1)
-   if(cam<3650)birds(1,burst(1)*.38)
-   if(cam>4680)birds(3,burst(3)*.19)
+   if(cam<3650)birds(burst(1)*.38)
+   if(cam>4680)glade(burst(3))
    const px=g.x-cam,py=ground(g.x),cx=g.cat.x-cam,cy=ground(g.cat.x)
    function visitors(){
      if(abs(cam-6480)<1250){
@@ -282,10 +311,10 @@ function renderer(canvas){
    if(past>.01)fill(grad(0,720,'#795488','#ee8544','#2b3463'),0,0,1280,720,past*.2)
    if(night>.001){
      fill(grad(0,720,'#182455','#293565','#111936'),0,0,1280,720,night*.48)
-     for(const x of [200,245,276,313]){
+     for(const x of [246,272,310,325]){
        let wx=x+.6*(10800-cam)
-       glow(wx,302,22,23,'#ffc56e',night*.73);oval(wx,303,2.9,4.6,'#ffe193',night*.81)
-       glow(wx,386,16,50,'#ffc374',night*.53)
+       glow(wx,296,22,21,'#ffc56e',night*.73);oval(wx,296,2.7,3.68,'#ffe193',night*.81)
+       glow(wx,365,15,17,'#ffc374',night*.41)
      }
    }
    flutter(g,gap)

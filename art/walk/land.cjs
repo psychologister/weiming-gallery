@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),{createCanvas}=require('@napi-rs/canvas')
 const paint=require('../paint.cjs'),route=require('../../walk/route.js')
 const {smooth,ground,step,surface:Y,clamp}=route
+const {northCourt,islandPavilion,flatBridge}=require('./lakeside.cjs')
 const dir=path.resolve(__dirname,'../../walk/lake')
 fs.mkdirSync(dir,{recursive:true})
 const fields='sky air far mist mid dark ink bark leaf fresh lime tip lake water glint sun shade rock stone white flower bounce'.split(' ')
@@ -54,12 +55,14 @@ plane('hills',.22,0,Y,4107,({width,at,R,dab,poly,one})=>{
    }
  }
 })
-plane('shore',.60,0,Y,3196,({width,at,here,R,u,one,speed,leafMass,mix,tree,loc,glow,willow,rect,clump,dab,poly,line,oval})=>{
- const towerX=[here(0)-324,here(2)+310,here(5)+192]
+plane('shore',.60,0,Y,3196,({C,width,at,here,R,u,one,speed,leafMass,mix,tree,loc,glow,willow,rect,clump,dab,poly,line,oval})=>{
+ // West shore looks southeast. The tower leaves the frame before the bend,
+ // then lies behind the walker for the rest of the journey.
  const things=[
-  ['tower',towerX[0],.97,1,1],['hall',here(0)+238,1.08,0,-1],
-  ['pavilion',here(2)-373,1.12,0,-1],['tower',towerX[1],.91,2,-1],
-  ['pavilion',here(4)+312,1.13,3,-1],['hall',here(5)-372,1,1,1],['tower',towerX[2],.86,1,-1]
+   ['tower',here(0)+98,.947,1,1],
+   ['northCourt',here(2)-249,.998],
+   ['islandPavilion',here(4)+275,.892],
+   ['hall',here(5)-345,.88,1,1]
  ]
  const shade=x=>max(...[1,3].map(i=>1-smooth(375,784,abs(x-here(i)))))
  for(let j=0;j<2;j++)for(let x=-36;x<width+70;x+=R(37,67)){
@@ -79,16 +82,22 @@ plane('shore',.60,0,Y,3196,({width,at,here,R,u,one,speed,leafMass,mix,tree,loc,g
  for(let [part,x,sc,v,k] of things){
    let P=at(x)
    if(part==='tower')glow(x,Y-169,210,249,P.air,.39)
-   loc(part,x,Y-(part==='tower'?21:15),sc,v,k,.99)
+   if(part==='northCourt')northCourt(C,x,Y-13,sc)
+   else if(part==='islandPavilion')islandPavilion(C,x,Y-14,sc)
+   else loc(part,x,Y-(part==='tower'?21:15),sc,v,k,.99)
+   if(part==='northCourt'){glow(x+69,225,166,81,P.air,.15);glow(x-140,270,142,87,P.far,.16)}
    if(part==='tower'){glow(x,Y-147,129,161,P.far,.21);glow(x,Y-44,151,76,P.mist,.34)}
  }
  for(let x=-16;x<width+55;x+=R(19,41)){
    let P=at(x),b=shade(x),h=R(42,91)*(1+.74*b)
-   for(let [kind,tx] of things)h*=(kind==='tower'?.56:.32)+(kind==='tower'?.44:.68)*smooth(57,149,abs(x-tx))
+   for(let [kind,tx] of things){
+     const foot={tower:.58,islandPavilion:.27,northCourt:.41,hall:.45}[kind]
+     h*=foot+(1-foot)*smooth(65,kind==='northCourt'?181:151,abs(x-tx))
+   }
    leafMass(x,Y-h*.47,R(34,78),h*.67,mix(P.mid,P.dark,R(.23,.93)),mix(P.leaf,P.fresh,u()),1.06)
  }
  for(let i=0;i<6;i++){
-   const points=[[-522,-139,-72,42,410,489],[-316,386],[-541,-172,-84,17,102,511],[-446,336],[-539,-461,100,508],[-273,-188,-133,-53,6,461]][i]
+   const points=[[-522,-419,-338,-259,-208,-163,354,489],[-316,386],[-517,-445,-50,17,102,422,511],[-446,336],[-539,-461,100,520],[-527,-179,-92,48,142,424,498]][i]
    for(let dx of points){
      const x=here(i)+dx,P=at(x)
      willow(x,Y-2,R(61,95),R(99,164),mix(P.mid,P.dark,.64),mix(P.fresh,P.lime,.4))
@@ -100,10 +109,9 @@ plane('shore',.60,0,Y,3196,({width,at,here,R,u,one,speed,leafMass,mix,tree,loc,g
    clump(x,Y-9,R(5,20),R(3,10),mix(P.dark,P.bark,u()),.24)
    dab(x,Y-R(1,10),R(7,35),R(.45,1.78),-.008,one([P.tip,P.bounce,P.ink]),.51)
  }
- const bx=here(5)+28
- at(bx);loc('boat',bx,Y+1,.84,1,-1)
+
 })
-plane('islets',.78,0,436,218,({at,here,tree,pond,bridge,local,leafMass,meadow,willow,bankStone,R,mix,clump,rect,poly,grad,glow,dab})=>{
+plane('islets',.78,0,436,218,({C,at,here,tree,pond,loc,local,leafMass,meadow,willow,bankStone,R,mix,clump,rect,poly,grad,glow,dab})=>{
  for(const [i,offset,w,h] of [[.56,-178,265,188],[1,30,876,176],[1.61,-71,170,92],[2.45,-108,182,67],[3,0,842,126],[3.6,88,221,93],[4,-326,245,122],[4.53,0,137,118]]){
    const cx=here(i)+offset,thick=i===1||i===3,y=411
    let P=at(cx)
@@ -127,19 +135,51 @@ plane('islets',.78,0,436,218,({at,here,tree,pond,bridge,local,leafMass,meadow,wi
    if(!thick)willow(cx+30,y-6,136,h+21,P.dark,P.fresh)
    if(thick)glow(cx+52,207,460,303,P.glint,.26)
  }
- for(let i of [.48,4.47]){
-   let x=here(i),P=at(x);bridge(x,394,.82)
-   for(const d of [-1,1]){
-     const a=x+d*174
-     for(let j=0;j<6;j++){
-       let xp=a+d*R(-37,94)
-       bankStone(xp,411,R(30,66),R(15,32))
-       meadow(xp,408,R(31,83),R(20,56),.68,1)
-     }
-   }
+ // The western cove holds the stone fish. Beyond the island, the only bridge
+ // runs north, so its near abutment is on the right when seen from the east.
+ const last=here(5)
+ flatBridge(C,last+230,412,.83)
+ for(const [px,bankWidth,h] of [[last-2,82,97],[last+482,97,105]]){
+    const P=at(px)
+    for(let j=-1;j<=1;j+=.23){
+     let tx=px+bankWidth*j,h1=(1-.8*j*j)*h*R(.7,1.1)
+     leafMass(tx,407-h1*.36,50,h1*.59,mix(P.dark,P.mid,.24),P.leaf,.88)
+     bankStone(tx,412,R(36,78),R(12,27),.57)
+     meadow(tx,409,R(35,71),R(9,32),.47)
+    }
  }
- for(let [i,dx,s] of [[1.55,0,.93],[2.45,-61,.89],[3.57,42,.73],[0,-314,.92],[0,371,.7],[1.9,20,.68],[2,374,1.01],[2,-416,.6],[3.36,132,.47],[4.74,87,.51]]){
+ const P=at(last)
+ // Tapered stones tie the deck to the two banks. The lit edge ends
+ // exactly at the first and fifth opening.
+ for(const [dx,d] of [[97,-1],[363,1]]){
+    const a=last+dx
+    poly(P.rock,[a-d*5,412,a-d*4,376,a+d*42,374,a+d*58,412])
+    poly(P.stone,[a-d*5,378,a-d*4,373,a+d*47,372,a+d*52,376])
+    for(let i=0;i<6;i++){
+      const off=a+d*(13+i*9)
+      bankStone(off,412,R(9,23),R(24,41),.77)
+      meadow(off,382,R(14,30),R(9,31),.58,1)
+    }
+ }
+ // The island tree leans over the stone hull, leaving the bridge in open water.
+ willow(last-28,401,110,256,P.dark,mix(P.fresh,P.lime,.29))
+ const bow=last-222
+ at(bow);glow(bow,390,157,44,P.air,.26)
+ loc('boat',bow,412,1.18,2,-1)
+ for(let j=0;j<43;j++){
+    const y=R(409.5,415)
+    dab(bow+R(-144,121),y,R(4,22),R(.33,1.2),-.01,j%3?P.stone:P.glint,.61)
+ }
+ for(let [i,dx,s] of [[1.55,0,.93],[2.45,-61,.89],[3.57,42,.73],[0,-314,.92],[0,371,.7],[1.9,20,.68],[2,439,.82],[2,-416,.6],[3.36,132,.47],[4.74,87,.51]]){
   const x=here(i)+dx;at(x);pond(x,425,s)
+ }
+ const stoneFish=here(2)+209,blue=at(stoneFish)
+ glow(stoneFish,392,112,60,blue.sun,.12)
+ require('./fish.cjs')(C,stoneFish,412,116)
+ dab(stoneFish,411,53,1.86,0,blue.ink,.75)
+ for(let j=0;j<25;j++){
+   const x=stoneFish+R(-68,71)
+   dab(x,R(410,417),R(3,16),R(.36,1.12),0,j%2?blue.glint:blue.air,.66)
  }
 })
 plane('wood',1,0,556,5781,({width,at,here,tree,leafMass,cascade,bankStone,glow,meadow,local,spray,sprig,flowers,dab,oval,one,mix,clump,R,u,line,poly,p})=>{

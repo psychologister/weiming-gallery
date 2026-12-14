@@ -36,7 +36,7 @@ const target=i=>scenes[i].x-70
 const closest=()=>clamp(round((g.x-570)/step),0,5)
 const here=()=>abs(g.x-target(closest()))<322?closest():-1
 const size=()=>arr.filter(Boolean).length
-const storage='lake-evening-v1'
+const storage='lake-evening-south-walk-v2'
 function save(){
  const record={x:g.x,furthest:g.furthest,memories:arr,night:g.night,home:g.home}
  try{localStorage.setItem(storage,JSON.stringify(record))}catch{}
@@ -46,7 +46,7 @@ function begin(keep){
  if(keep)try{stored=JSON.parse(localStorage.getItem(storage));if(!stored||!Number.isFinite(stored.x)||!Array.isArray(stored.memories))stored=null}catch{}
  let x=clamp(stored?.x||570,154,length+1080)
  g={x,t:0,camera:clamp(x-570,0,length),furthest:max(x,stored?.furthest||x),progress:0,night:stored?.night||0,
-   dir:1,move:0,v:0,phase:0,pet:0,cat:{x:x+126,dir:-1,phase:0,move:0},event:{at:-100,id:-1,x},splashes:[],
+   dir:1,move:0,v:0,look:0,phase:0,pet:0,cat:{x:x+126,dir:-1,phase:0,move:0},event:{at:-100,id:-1,x},splashes:[],
    kneel:-1,align:null,home:!!stored?.home,finale:0,collected:false};
  arr=scenes.map((_,i)=>stored?.memories[i]?.startsWith('data:image/jpeg')?stored.memories[i]:null)
  shown=-1;lastHaze=-100;snap=-1;automatic=false;aim=null;duration=0;wordsUntil=0;keys.clear();pointer.clear()
@@ -100,7 +100,7 @@ function record(i){
 }
 function updateUI(){
  const i=closest(),near=here(),amount=size()
- if(i!==shown){$('#place').textContent=scenes[i].title;shown=i}
+ if(i!==shown){$('#place').textContent=scenes[i].title;$('#where').title=scenes[i].place;shown=i}
  put($('#timeIcon'),g.night>.59?'moon':g.progress>.64?'sunset':'sun')
  for(let k=0;k<dots.length;k++){
    const cl=(k===i?'on ':'')+(arr[k]?'collected':'')
@@ -132,16 +132,16 @@ function walk(dt){
    else dir=sign(target(aim)-g.x)
  }
  if(g.kneel>=0||g.align)dir=0
- const pace=fast?239:automatic?155:165
+ // The character travels 50 units per footfall. An unhurried walk is 100–109 steps/min.
+ const pace=fast?133:automatic?83:91
  const prev=g.x
  if(g.align){
    const dx=g.align.x-g.x
-   g.v=approach(g.v,sign(dx)*min(178,abs(dx)*7),1120*dt)
-   g.x=approach(g.x,g.align.x,(abs(g.v)+14)*dt)
-   if(abs(g.x-g.align.x)<3){g.x=g.align.x;g.v=0;g.dir=g.align.dir}
-   else g.dir=sign(dx)
+   g.v=approach(g.v,sign(dx)*min(90,Math.sqrt(780*abs(dx)),abs(dx)*8),515*dt)
+   if(abs(dx)<.6||sign(dx)===sign(g.v)&&abs(dx)<abs(g.v)*dt){g.x=g.align.x;g.v=0;g.dir=g.align.dir}
+   else {g.x+=g.v*dt;if(abs(g.v)>2)g.dir=sign(g.v)}
  }else{
-   g.v=approach(g.v,dir*pace,dt*(dir?792:1170))
+   g.v=approach(g.v,dir*pace,dt*(dir?400:490))
    if(g.kneel>=0)g.v=0
    if(abs(g.v)>1)g.dir=sign(g.v)
    g.x=clamp(g.x+g.v*dt,154,length+1080)
@@ -149,8 +149,11 @@ function walk(dt){
  const ds=abs(g.x-prev)
  g.furthest=max(g.furthest,g.x)
  g.progress=clamp((g.furthest-570)/length)
- g.phase=(g.phase+ds/92*TAU)%TAU
- g.move=easing(g.move,min(ds/dt/118,1),18,dt)
+ const before=g.phase
+ g.phase=(before+ds/100*TAU)%TAU
+ const landing=(g.phase<PI)!==(before<PI)
+ g.move=easing(g.move,min(ds/dt/66,1),20,dt)
+ if(!ds&&g.move<.005)g.phase=.195*TAU // Leave one foot under the hip before taking off.
  const age=g.t-g.kneel
  if(g.kneel>=0){
    g.pet=smooth(0,.52,age)*(1-smooth(2.05,2.66,age))
@@ -165,17 +168,18 @@ function walk(dt){
  let goal=g.x+side*(fixed?95:130+g.move*30)
  const dx=goal-cat.x,travel=clamp(dx,-dt*(fixed?286:277),dt*(fixed?286:277))
  cat.x+=travel;cat.phase=(cat.phase+abs(travel)*TAU/40)%TAU
- cat.move=easing(cat.move,clamp(abs(travel)/dt/142),19,dt)
+ cat.move=easing(cat.move,clamp(abs(travel)/dt/82),19,dt)
  if(abs(dx)>3)cat.dir=sign(dx)
  else if(g.move<.08||fixed)cat.dir=-side
  if(g.align&&g.x===g.align.x&&abs(goal-cat.x)<.1&&g.move<.27)cue(g.align.id)
- const destination=clamp(g.x-570+(g.dir<0?g.move*132:0),0,length)
+ g.look=easing(g.look,fixed?0:g.dir<0?117:0,3.3,dt)
+ const destination=clamp(g.x-570+g.look,0,length)
  g.camera=easing(g.camera,destination,g.align||g.kneel>=0?6.5:4.6,dt)
  if(abs(g.camera-destination)<.02)g.camera=destination
  if(g.home)g.night=approach(g.night,1,dt*.21)
  if(g.finale&&g.t>g.finale){g.finale=0;words('六次停步，一湖晚光。',3.1);save();openBook()}
  g.splashes=g.splashes.filter(r=>g.t-r.t<2.21)
- audio.step(g.progress,g.move)
+ audio.step(g.progress,g.move,landing)
  if(duration>3.1){save();duration=0}
 }
 function tick(time){
@@ -201,22 +205,24 @@ function page(which){
  $('#restart').hidden=!view.hidden
  $('#tag').textContent='未名湖 · 散步手记　 '+size()+' / 6'
  if(which>=0){
+   $('#tag').textContent='未名湖 · '+scenes[which].place
    $('#bookTitle').textContent=scenes[which].title
    const img=view.querySelector('img');img.src=arr[which];img.alt=scenes[which].title
    view.querySelector('p').textContent=scenes[which].note
    guide.hidden=false;guide.textContent='返回手记';guide.onclick=()=>page(-1);return
  }
- $('#bookTitle').textContent=size()===6?'沿湖一圈，陪猫走到了天黑':'沿途的六个瞬间'
+ $('#bookTitle').textContent=size()===6?'从塔影到岛桥，天黑了':'沿途的六个瞬间'
  shelf.replaceChildren()
  for(let i=0;i<6;i++){
    const b=document.createElement('button'),item=scenes[i]
+   b.title=item.place
    if(arr[i]){
     const img=document.createElement('img'),em=document.createElement('em')
     img.alt='';img.src=arr[i];em.textContent=item.title;b.append(img,em);b.onclick=()=>page(i)
    }else{
     const mark=icon('paw'),label=document.createElement('b')
     label.textContent=item.title+' '+(g.x<target(i)-16?'→':g.x>target(i)+16?'←':'· 此处')
-    b.title='沿岸走到'+item.title;b.append(mark,label)
+    b.title='沿岸走到'+item.place;b.append(mark,label)
     b.onclick=()=>{book.close();go(i)}
    }
    b.classList.toggle('here',closest()===i);shelf.append(b)

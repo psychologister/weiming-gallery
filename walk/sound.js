@@ -143,7 +143,7 @@
     if (Math.random() > .4) glide(t + .51, hz, hz * 1.15, .14, vol * .65);
     nextBird = t + rand(16, 29);
   }
-  function step(progress, walking) {
+  function step(progress, walking, landed) {
     if (!audible || ctx.state !== 'running') return;
     const t = ctx.currentTime;
     if (t >= nextAir) {
@@ -159,9 +159,9 @@
         nextLap = t + rand(4.5, 8.8);
       }
     }
-    if (walking > .15 && t >= nextFoot) {
+    if (landed && walking > .15 && t >= nextFoot) {
       side = -side;
-      nextFoot = t + .48 - .126 * walking + .014 * side;
+      nextFoot = t + .16; // Guard rapid restarts. The heel strike sets the rhythm.
       brush(t, rand(185, 244), .13, .21 * walking);
       brush(t + .022, 930 + 115 * side, .15, .045 * walking);
     }
