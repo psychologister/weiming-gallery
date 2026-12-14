@@ -1,12 +1,12 @@
 # 未名湖 · 陪猫走到天黑
 
-**[下载游戏与源码 ZIP](https://github.com/psychologister/weiming-gallery/archive/refs/heads/feat/lakeside-walk.zip)**　·　[玩法与六景设计](walk/README.md)　·　[游戏源码](walk/)　·　[分层绘景](art/walk/)
+**[下载游戏与源码 ZIP](https://github.com/psychologister/weiming-gallery/archive/refs/heads/feat/lakeside-walk.zip)**　·　[玩法与八景设计](walk/README.md)　·　[游戏源码](walk/)　·　[分层绘景](art/walk/)
 
 解压后双击 **`walk/play.html`** 即可离线试玩。也可以只把这个文件发给同学。空格自动漫步，A / D 或方向键行走，E 和猫互动，M 翻看手记，P 保存照片。
 
-这条沿湖小路串起 A05、B07、C01、C06、D05 和 E07。穿着白衬衫，跟橘猫从西岸的塔影出发，绕西南湾看翻尾石鱼，沿南岸走到湖东，朝西望鲁斯亭，最后在石舫与五孔平桥旁等到天黑。自动漫步约两分半钟。
+从二教下沉庭院出发，经过西校门，走进 A05、B07、C01、C06、D05 和 E07 的湖畔风景。沿途的五只猫会各自散步、回望、看鱼，或主动过来蹭手。自动漫步约 3 分 50 秒。查看[五只猫的来处与公众号原文](walk/fieldnotes.md)。
 
-![陪猫走到天黑 · 六景预览](walk/preview.jpg)
+![陪猫走到天黑 · 八景预览](walk/preview.jpg)
 
 ---
 

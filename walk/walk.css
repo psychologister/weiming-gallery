@@ -125,3 +125,10 @@ footer button{border-radius:26px;font-size:14px;padding:10px 17px;border:1px sol
  #lake{width:117vw;margin-left:-8.5vw}
 }
 @media(orientation:landscape) and (max-height:550px){#hud #auto{padding:0 11px}#words{line-height:1.5}}
+
+#catName{position:absolute;transform:translate(-50%,-50%);opacity:0;transition:opacity .55s;pointer-events:none;text-shadow:0 1px 3px #092d2b,0 0 7px #08292d;font:600 clamp(11px,1vw,17px)/1.25 var(--serif);letter-spacing:.12em}
+#catName.show{opacity:1}
+#catName::after{content:"";display:block;margin:4px auto 0;width:4px;height:4px;transform:rotate(45deg);background:#ffe5a3;box-shadow:0 0 4px #fd8}
+@media (orientation:landscape){#memories{grid-template-columns:repeat(4,minmax(0,1fr))}#memories em{font-size:clamp(11px,1.46vw,14px);padding:18px 6px 6px}}
+@media (max-width:680px){#memories em{font-size:11px;padding:12px 4px 4px}#memories b{letter-spacing:0;font-size:11px}}
+@media (max-height:430px) and (orientation:landscape){#memories{margin:9px 0;gap:6px}#memories button{aspect-ratio:2.64}.how{font-size:12px;line-height:1.5}}

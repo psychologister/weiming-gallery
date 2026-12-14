@@ -1,6 +1,6 @@
 ;(function(){
 'use strict'
-const $=s=>document.querySelector(s),R=LakeRoute, {step,length,clamp,smooth,scenes,ground}=R
+const $=s=>document.querySelector(s),R=LakeRoute,N=LakeCats,{start,step,length,clamp,smooth,scenes,ground}=R
 const {round,cos,sin,abs,min,max,PI,sign}=Math, TAU=2*PI, audio=LakeSound
 const canvas=$('#lake'),hud=$('#hud'),book=$('#journal'),touch=matchMedia('(pointer:coarse)').matches
 const icons={
@@ -29,27 +29,28 @@ const dots=scenes.map(()=>$('#trail').appendChild(document.createElement('b')))
 let ready=false,muted=false,arr=[],g,draw,shown=-1,wordsUntil=0,lastFrame=0,fast=false,snap=-1,automatic=false,aim=null,duration=0
 const keys=new Set(),pointer=new Map()
 const portrait=matchMedia('(orientation:portrait)'),haze=$('#haze').getContext('2d')
-let lastHaze=-100
+let lastHaze=-100,holding=false
 const easing=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt))
 const approach=(a,b,d)=>a+clamp(b-a,-d,d)
+const total=scenes.length,last=total-1
 const target=i=>scenes[i].x-70
-const closest=()=>clamp(round((g.x-570)/step),0,5)
+const closest=()=>clamp(round((g.x-start-570)/step),0,last)
 const here=()=>abs(g.x-target(closest()))<322?closest():-1
 const size=()=>arr.filter(Boolean).length
-const storage='lake-evening-south-walk-v2'
+const storage='lake-evening-residents-v3'
 function save(){
- const record={x:g.x,furthest:g.furthest,memories:arr,night:g.night,home:g.home}
+ const record={x:g.x,furthest:g.furthest,memories:arr,cats:N.snapshot(g.cats),night:g.night,home:g.home}
  try{localStorage.setItem(storage,JSON.stringify(record))}catch{}
 }
 function begin(keep){
  let stored
  if(keep)try{stored=JSON.parse(localStorage.getItem(storage));if(!stored||!Number.isFinite(stored.x)||!Array.isArray(stored.memories))stored=null}catch{}
- let x=clamp(stored?.x||570,154,length+1080)
- g={x,t:0,camera:clamp(x-570,0,length),furthest:max(x,stored?.furthest||x),progress:0,night:stored?.night||0,
-   dir:1,move:0,v:0,look:0,phase:0,pet:0,cat:{x:x+126,dir:-1,phase:0,move:0},event:{at:-100,id:-1,x},splashes:[],
+ let x=clamp(stored?.x??target(0),start+154,length+1080)
+ g={x,t:0,camera:clamp(x-570,start,length),furthest:max(x,stored?.furthest??x),progress:0,night:stored?.night||0,
+   dir:1,move:0,v:0,look:0,phase:.195*TAU,pet:0,cats:N.make(x,stored?.cats),partner:null,event:{at:-100,id:-1,x},splashes:[],
    kneel:-1,align:null,home:!!stored?.home,finale:0,collected:false};
  arr=scenes.map((_,i)=>stored?.memories[i]?.startsWith('data:image/jpeg')?stored.memories[i]:null)
- shown=-1;lastHaze=-100;snap=-1;automatic=false;aim=null;duration=0;wordsUntil=0;keys.clear();pointer.clear()
+ shown=-1;lastHaze=-100;holding=false;snap=-1;automatic=false;aim=null;duration=0;wordsUntil=0;keys.clear();pointer.clear()
  hud.classList.remove('quiet');setAuto(false);updateUI()
 }
 function words(text,seconds=3.2){
@@ -64,8 +65,8 @@ function setAuto(on){
 function audioOn(){if(!muted)audio.start()}
 function toggleAuto(){
  audioOn()
- if(automatic){setAuto(false);if(g.kneel<0)g.align=null;return}
- if(size()===6&&g.x>=target(5)-2){openBook();return}
+ if(automatic){manual();return}
+ if(size()===total&&g.x>=target(last)-2){openBook();return}
  keys.clear();pointer.clear();setAuto(true)
 }
 function nextStop(){
@@ -73,17 +74,35 @@ function nextStop(){
  if(i<0)i=arr.findIndex(a=>!a)
  return i
 }
-function interact(){
+function interact(selected){
  if(!ready||book.open||g.kneel>=0||g.align)return
  audioOn();keys.clear();pointer.clear();setAuto(false)
- const hit=here(),i=hit>=0&&!arr[hit]?hit:-1
- g.align={x:i<0?g.x:target(i),id:i,dir:i<0?g.dir:1}
+ const pick=selected&&g.cats.includes(selected)?selected:N.closest(g)
+ const near=here(),i=near>=0&&!arr[near]&&(!selected||!g.cats.includes(selected)||selected.coat===scenes[near].coat)?near:-1
+ if(i>=0){g.align={x:target(i),id:i,dir:1};return}
+ if(!pick){go(nextStop());return}
+ // Reserve room for the hand without moving the cat by fiat at territory edges.
+ let dir=pick.x<g.x?-1:1
+ if(g.x+dir*180>pick.hi||g.x+dir*180<pick.lo)dir=g.x>pick.hi-180?-1:1
+ const spot=clamp(g.x,pick.lo+10,pick.hi-10)
+ const v=ground(spot+dir*95)-ground(spot)
+ const pose=N.willing(pick)&&abs(v)<8?-1:pick.coat===2?2:3
+ g.align={x:spot,dir,id:-1,who:pick,pose}
 }
 function cue(i){
- if(i===5)g.home=true
- g.kneel=g.t;g.align=null;g.collected=false;g.event={at:g.t,id:i,x:g.cat.x}
- audio.cue(['pet','bird','fish','pet','pet','pet'][i]||'pet')
- if(i===2)g.splashes.push({x:g.cat.x,y:575,t:g.t+.48})
+ const station=scenes[i],q=i>=0?g.cats.find(c=>c.coat===station.coat):g.align.who
+ const pose=i>=0?station.pose:g.align.pose
+ g.partner=q;g.kneel=g.t;g.align=null;g.collected=false;g.settled=-1
+ g.event={at:-100,id:i,x:g.x+95*g.dir,pose,extra:0}
+ N.invite(q,g,pose,i)
+ if(abs(q.x-g.x)>660)words('远处的'+q.name+'听见了，正往这边来。',2.52)
+}
+function respond(){
+ const q=g.partner,a=g.event
+ g.settled=g.t;a.at=g.t;a.x=q.x
+ if(a.id===last)g.home=true
+ audio.cue(a.pose===1?'bird':a.pose===2?'fish':a.pose===0||a.pose===-1?'pet':'hello')
+ if(a.pose===2)g.splashes.push({x:q.x,y:576,t:g.t+.32})
 }
 function record(i){
  const small=document.createElement('canvas');small.width=640;small.height=360
@@ -91,9 +110,9 @@ function record(i){
  const first=!arr[i]
  if(first)arr[i]=small.toDataURL('image/jpeg',.89)
  if(first)words(scenes[i].note,3.55)
- else words('橘猫眯起眼睛，又往你手心蹭了蹭。',2.5)
- if(i===5)g.home=true
- if(first&&size()===6){
+ else words('风吹来，'+g.partner.name+'抖了抖耳朵。',2.5)
+ if(i===last)g.home=true
+ if(first&&size()===total){
   setAuto(false);g.finale=g.t+4.5;audio.cue('end')
  }
  save()
@@ -106,28 +125,38 @@ function updateUI(){
    const cl=(k===i?'on ':'')+(arr[k]?'collected':'')
    if(dots[k].className!==cl)dots[k].className=cl
  }
- const counter=amount+' / 6'
+ const counter=amount+' / '+total
  if($('#count').textContent!==counter)$('#count').textContent=counter
- let action=near!==-1&&!arr[near]?scenes[near].action:'摸摸橘猫'
-
+ const resident=g.partner||N.closest(g)
+ const label=$('#catName')
+ const visible=resident&&resident.show>g.t&&abs(resident.x-g.x)>52&&resident.x-g.camera>70&&resident.x-g.camera<1210
+ label.classList.toggle('show',!!visible)
+ if(visible){
+   if(label.textContent!==resident.name)label.textContent=resident.name
+   label.style.left=(resident.x-g.camera)/12.8+'%'
+   const ratio=canvas.clientHeight/$('#stage').clientHeight
+   label.style.top=(50+((ground(resident.x)-78)/7.2-50)*ratio)+'%'
+ }
+ const call=resident?(N.willing(resident)?'向'+resident.name+'伸手':resident.coat===2?'和山花看鱼':'招呼'+resident.name):amount===total?'翻看手记':'下一处风景'
+ const action=near!==-1&&!arr[near]?scenes[near].action:call
  if($('#verb').textContent!==action)$('#verb').textContent=action
- let note=amount===0&&g.x<890?(touch?'按住方向键行走，点猫互动':'按住 ← → 行走　·　空格自动漫步'):
-   g.x>length+750&&amount<6?'打开手记，找找错过的风景':near!==-1&&!arr[near]?'留住这一刻':near===0&&amount===1?'向右走，跟上橘猫 →':''
+ let note=amount===0&&g.x<target(0)+366?(touch?'按住方向键走，点猫打招呼':'按住 ← → 行走　·　空格自动漫步'):
+   g.x>length+750&&amount<total?'打开手记，找找错过的风景':near!==-1&&!arr[near]?'留住这一刻':resident&&resident.coat===2?'点一点水面，看看它在看什么':resident?N.willing(resident)?'长按可多陪它一会儿':'停一停，看看它想做什么':''
  if($('#tip').textContent!==note)$('#tip').textContent=note
  const talk=g.t<wordsUntil
  $('#words').classList.toggle('show',talk)
  hud.classList.toggle('speaking',talk||g.kneel>=0||!!g.align)
  hud.classList.toggle('moving',g.move>.08)
- hud.classList.toggle('actionable',near>=0&&!arr[near])
+ hud.classList.toggle('actionable',near>=0&&!arr[near]||!!visible)
 }
 function walk(dt){
- const cat=g.cat
  g.t+=dt;duration+=dt
  let dir=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'))
  if(pointer.size)dir=Array.from(pointer.values()).pop()
  if(automatic&&g.kneel<0&&!g.align&&g.t>wordsUntil-.75){
    if(aim===null)aim=nextStop()
    if(aim<0){setAuto(false);if(g.finale===0)openBook();return}
+   N.hear(g,scenes[aim])
    if(abs(g.x-target(aim))<154)g.align={x:target(aim),dir:1,id:aim}
    else dir=sign(target(aim)-g.x)
  }
@@ -144,7 +173,7 @@ function walk(dt){
    g.v=approach(g.v,dir*pace,dt*(dir?400:490))
    if(g.kneel>=0)g.v=0
    if(abs(g.v)>1)g.dir=sign(g.v)
-   g.x=clamp(g.x+g.v*dt,154,length+1080)
+   g.x=clamp(g.x+g.v*dt,start+154,length+1080)
  }
  const ds=abs(g.x-prev)
  g.furthest=max(g.furthest,g.x)
@@ -154,30 +183,40 @@ function walk(dt){
  const landing=(g.phase<PI)!==(before<PI)
  g.move=easing(g.move,min(ds/dt/66,1),20,dt)
  if(!ds&&g.move<.005)g.phase=.195*TAU // Leave one foot under the hip before taking off.
- const age=g.t-g.kneel
+ if(g.align&&g.x===g.align.x&&g.move<.21)cue(g.align.id)
+ N.tick(g,dt)
  if(g.kneel>=0){
-   g.pet=smooth(0,.52,age)*(1-smooth(2.05,2.66,age))
-   if(age>(g.event.id===4?1.44:g.event.id===5?1.87:1.28)&&!g.collected){
-     g.collected=true;let id=g.event.id
-     if(id>=0)snap=id
-     else words('呼噜，呼噜。湖边只剩下风声。',2)
+   const q=g.partner,a=g.event,elapsed=g.t-g.kneel
+   if(q.ready&&g.settled<0&&elapsed>.53)respond()
+   const age=g.settled<0?-1:g.t-g.settled
+   const timed=a.pose===4||a.pose===1
+   const down=timed?age:elapsed
+   if(holding&&!automatic&&a.pose<=0&&age>1.34&&age<1.75+a.extra){
+      a.extra=min(a.extra+dt,6.4)
+      if(a.extra>1&&age>2.6)audio.cue('rumble')
    }
-   if(age>=2.72){g.kneel=-1;g.pet=0;aim=null;if(g.single)setAuto(false)}
+   const hold=(a.pose===5?2.48:a.pose===4?1.95:a.pose===2?2.35:1.84)+a.extra
+   g.pet=smooth(0,.64,down)*(1-smooth(hold,hold+.73,age))
+   if(!g.collected&&age>(a.pose===4?1.43:a.pose===5?1.93:1.04)){
+      g.collected=true
+      if(a.id>=0)snap=a.id
+      else words(a.pose===2?'山花伏低了身子，耳朵跟着水纹转。':a.pose===3?
+         (q.coat===4?'扭蛋机悄悄眨了眨眼。':q.name+'坐近了一点，安静地看着你。'):
+         q.name+(q.interactions%2?'闭上眼，把头轻轻抵在你的掌心。':'抬起脸，蹭了蹭你的手。'),2.56)
+   }
+   if(age>hold+.79){
+      N.release(q,g);g.partner=null;g.kneel=-1;g.pet=0;aim=null
+      if(g.single)setAuto(false)
+   }
  }
- const fixed=g.kneel>=0||g.align!==null,side=fixed?(g.align?.dir||g.dir):g.dir
- let goal=g.x+side*(fixed?95:130+g.move*30)
- const dx=goal-cat.x,travel=clamp(dx,-dt*(fixed?286:277),dt*(fixed?286:277))
- cat.x+=travel;cat.phase=(cat.phase+abs(travel)*TAU/40)%TAU
- cat.move=easing(cat.move,clamp(abs(travel)/dt/82),19,dt)
- if(abs(dx)>3)cat.dir=sign(dx)
- else if(g.move<.08||fixed)cat.dir=-side
- if(g.align&&g.x===g.align.x&&abs(goal-cat.x)<.1&&g.move<.27)cue(g.align.id)
+ const fixed=g.kneel>=0||g.align!==null
  g.look=easing(g.look,fixed?0:g.dir<0?117:0,3.3,dt)
- const destination=clamp(g.x-570+g.look,0,length)
+ const destination=clamp(g.x-570+g.look,start,length)
  g.camera=easing(g.camera,destination,g.align||g.kneel>=0?6.5:4.6,dt)
  if(abs(g.camera-destination)<.02)g.camera=destination
- if(g.home)g.night=approach(g.night,1,dt*.21)
- if(g.finale&&g.t>g.finale){g.finale=0;words('六次停步，一湖晚光。',3.1);save();openBook()}
+ const dusk=.68*smooth(9920,11246,g.furthest)
+ g.night=approach(g.night,g.home?1:dusk,dt*.205)
+ if(g.finale&&g.t>g.finale){g.finale=0;words('八次停步，五位朋友。天黑了。',3.1);save();openBook()}
  g.splashes=g.splashes.filter(r=>g.t-r.t<2.21)
  audio.step(g.progress,g.move,landing)
  if(duration>3.1){save();duration=0}
@@ -203,22 +242,22 @@ function page(which){
  const view=$('#preview'),shelf=$('#memories'),guide=$('#guide')
  view.hidden=which===-1;shelf.hidden=which!==-1;$('#tips').hidden=!view.hidden
  $('#restart').hidden=!view.hidden
- $('#tag').textContent='未名湖 · 散步手记　 '+size()+' / 6'
+ $('#tag').textContent='燕园 · 散步手记　 '+size()+' / '+total
  if(which>=0){
-   $('#tag').textContent='未名湖 · '+scenes[which].place
+   $('#tag').textContent=N.names[scenes[which].coat]+'　·　'+scenes[which].place
    $('#bookTitle').textContent=scenes[which].title
    const img=view.querySelector('img');img.src=arr[which];img.alt=scenes[which].title
    view.querySelector('p').textContent=scenes[which].note
    guide.hidden=false;guide.textContent='返回手记';guide.onclick=()=>page(-1);return
  }
- $('#bookTitle').textContent=size()===6?'从塔影到岛桥，天黑了':'沿途的六个瞬间'
+ $('#bookTitle').textContent=size()===total?'从二教到岛桥，天黑了':'沿途的八个瞬间'
  shelf.replaceChildren()
- for(let i=0;i<6;i++){
+ for(let i=0;i<total;i++){
    const b=document.createElement('button'),item=scenes[i]
-   b.title=item.place
+   b.title=item.place+' · '+N.names[item.coat]
    if(arr[i]){
     const img=document.createElement('img'),em=document.createElement('em')
-    img.alt='';img.src=arr[i];em.textContent=item.title;b.append(img,em);b.onclick=()=>page(i)
+    img.alt='';img.src=arr[i];em.textContent=item.title+' · '+N.names[item.coat];b.append(img,em);b.onclick=()=>page(i)
    }else{
     const mark=icon('paw'),label=document.createElement('b')
     label.textContent=item.title+' '+(g.x<target(i)-16?'→':g.x>target(i)+16?'←':'· 此处')
@@ -227,8 +266,8 @@ function page(which){
    }
    b.classList.toggle('here',closest()===i);shelf.append(b)
  }
- $('#tips').textContent=(size()===6?'六张照片都收好了。点开照片可以回看，回到湖边仍能自由散步。':(touch?'按住左右箭头行走，点橘猫互动。':'按住 ← → 或 A / D 行走，Shift 加速，E 摸猫，空格自动漫步。')+'在六处风景与猫停留，留下一张照片。点未收集的格子，沿岸走到那里。')+(touch?' 点相机保存画面。':' P 拍照，H 隐藏界面，M 打开手记。')
- guide.hidden=size()===6;guide.textContent='前往下一处';guide.onclick=()=>{book.close();go(nextStop())}
+ $('#tips').textContent=(size()===total?'八张照片都收好了。点开照片，看看这五位朋友。这是一份跨越不同年份的燕园回忆。':(touch?'按住左右箭头行走，点猫咪互动。':'按住 ← → 或 A / D 行走，Shift 加速，E 与猫互动，空格自动漫步。')+'在八处风景与猫停留，留下一张照片。点未收集的格子，沿岸走到那里。')+(touch?' 点相机保存画面。':' P 拍照，H 隐藏界面，M 打开手记。')
+ guide.hidden=size()===total;guide.textContent='前往下一处';guide.onclick=()=>{book.close();go(nextStop())}
  const restart=$('#restart')
  restart.textContent='重新散步'
  restart.onclick=()=>{
@@ -236,7 +275,7 @@ function page(which){
    book.close();begin(false);save();draw(g)
  }
 }
-function go(i){if(i<0)return;audioOn();setAuto(true);aim=i;g.single=true}
+function go(i){if(i<0){openBook();return}audioOn();setAuto(true);aim=i;g.single=true}
 $('#resume').onclick=$('#close').onclick=()=>book.close()
 book.onclose=()=>{lastFrame=performance.now();audio.mute(muted)}
 $('#album').onclick=openBook
@@ -250,7 +289,13 @@ function photograph(){
  $('#flash').animate([{opacity:.7},{opacity:0}],{duration:360})
 }
 $('#photo').onclick=photograph
-$('#pet').onclick=interact
+$('#pet').onpointerdown=e=>{
+ if(e.button!==0)return
+ holding=true;interact()
+}
+$('#pet').onclick=e=>{if(!e.detail)interact()}
+window.addEventListener('pointerup',()=>holding=false)
+window.addEventListener('pointercancel',()=>holding=false)
 $('#auto').onclick=toggleAuto
 $('#sound').onclick=()=>{
  muted=!muted;audio.mute(muted);audioOn()
@@ -262,6 +307,11 @@ $('#expand').onclick=async()=>{
 }
 function manual(){
  audioOn();setAuto(false)
+ for(const q of g.cats)q.meeting=null
+ if(g.partner&&g.settled<0&&g.t-g.kneel>.7){
+   g.partner.invite=null;g.partner.state='watch';g.partner.until=g.t+1
+   g.partner.goal=g.partner.x;g.partner=null;g.kneel=-1;g.pet=0;wordsUntil=0
+ }
  if(g.kneel<0)g.align=null
 }
 for(const [id,dir] of [['#left',-1],['#right',1]]){
@@ -275,10 +325,9 @@ canvas.onpointerdown=e=>{
  audioOn()
  if(hud.classList.contains('quiet')){hud.classList.remove('quiet');return}
  const [x,y]=pos(e),worldX=x+g.camera
- if(abs(worldX-7278)<57&&abs(y-483)<63&&!arr[3]){go(3);return}
- if(abs(worldX-9625)<56&&abs(y-ground(9625)+16)<56&&!arr[4]){go(4);return}
- if(abs(g.cat.x-worldX)<74&&abs(ground(g.cat.x)-y-20)<72){interact();return}
- if(y>536&&g.camera<7470){
+ const found=N.closest(g,62,worldX)
+ if(found&&abs(ground(found.x)-y-23)<62){holding=true;interact(found);return}
+ if(y>536&&worldX>0&&g.camera<7470){
    g.splashes.push({x:worldX,y,t:g.t});audio.cue('fish');return
  }
  manual();canvas.setPointerCapture(e.pointerId);pointer.set(e.pointerId,worldX>g.x?1:-1)
@@ -295,7 +344,7 @@ window.addEventListener('keydown',e=>{
  audioOn()
  if(['ArrowRight','ArrowLeft','KeyA','KeyD'].includes(e.code)){manual();keys.add(e.code)}
  else if(e.code.startsWith('Shift'))fast=true
- else if(e.code==='KeyE')interact()
+ else if(e.code==='KeyE'){holding=true;interact()}
  else if(e.code==='Space')toggleAuto()
  else if(e.code==='KeyM')openBook()
  else if(e.code==='KeyH')hud.classList.toggle('quiet')
@@ -304,8 +353,8 @@ window.addEventListener('keydown',e=>{
  else if(e.code==='KeyF')$('#expand').click()
  else if(e.code==='Escape')hud.classList.remove('quiet')
 })
-window.onkeyup=e=>{keys.delete(e.code);if(e.code.startsWith('Shift'))fast=false}
-window.addEventListener('blur',()=>{keys.clear();pointer.clear();fast=false;document.querySelectorAll('#move button').forEach(b=>b.classList.remove('down'))})
+window.onkeyup=e=>{keys.delete(e.code);if(e.code==='KeyE')holding=false;if(e.code.startsWith('Shift'))fast=false}
+window.addEventListener('blur',()=>{holding=false;keys.clear();pointer.clear();fast=false;document.querySelectorAll('#move button').forEach(b=>b.classList.remove('down'))})
 window.addEventListener('pagehide',()=>{if(ready)save()})
 async function boot(){
  if(touch||innerWidth<1050){canvas.width=1280;canvas.height=720}

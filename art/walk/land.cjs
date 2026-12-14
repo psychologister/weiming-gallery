@@ -11,9 +11,10 @@ const scale=1.25
 const manifest={colors,scale,planes:[]}
 const {abs,floor,max,min,round,sin,cos}=Math
 const write=(name,cv)=>fs.writeFileSync(path.join(dir,name+'.webp'),cv.toBuffer('image/webp',94))
-function plane(name,speed,y,height,seed,render){
- const width=Math.ceil((route.length*speed+1280)/8)*8
- const meta={name,speed,y,height,width,parts:[]}
+function plane(name,speed,y,height,seed,render,extension=false){
+ const offset=extension?route.start*speed:0
+ const width=Math.ceil((extension?256-offset:route.length*speed+1280)/8)*8
+ const meta={name,speed,y,height,width,offset,parts:[]}
  manifest.planes.push(meta)
  const selected=!process.argv[2]||process.argv.slice(2).includes(name)
  const time=Date.now()
@@ -22,14 +23,20 @@ function plane(name,speed,y,height,seed,render){
    const {C,tint}=g
    C.translate(0,-y)
    function at(x,brush=0){
-     const pos=(x-640)/speed,P=route.palette(pos,colors)
+     const pos=(x+offset-640)/speed,P=route.palette(pos,colors)
      const key=pos<3590?'jade':pos<7510?'blue':pos<9570?'plum':'amber'
      // In the shaded stretches, bounced light comes through the opening in the crowns.
-     const source=640+speed*clamp(round(pos/step)*step,0,route.length)+(pos<3000?178:pos<7120?-225:170)
+     const source=640-offset+speed*clamp(round(pos/step)*step,extension?route.start:0,route.length)+(pos<3000?178:pos<7120?-225:170)
      tint(P,key,brush,source)
      return P
    }
-   render({...g,at,width,speed,here:n=>n*step*speed+640})
+   render({...g,at,width,speed,here:n=>n*step*speed+640,end:-offset})
+   if(extension&&name!=='lane'&&name!=='border'){
+     const f=C.createLinearGradient(-offset-152,0,-offset+19,0)
+     f.addColorStop(0,'white');f.addColorStop(1,'#ffffff00')
+     C.globalCompositeOperation='destination-in';C.fillStyle=f;C.fillRect(0,y,width,height)
+     C.globalCompositeOperation='source-over'
+   }
  })
  // A 4 px bleed beyond each logical edge keeps bilinear sampling within the same painting.
  for(let x=0,i=0;x<width;x+=1536,i++){
@@ -312,6 +319,7 @@ plane('front',1.2,536,184,116,({width,at,here,R,u,p,dab,mix,oval,pond,meadow,ban
    meadow(x,y+17,R(76,144),R(67,120),R(.11,.7),p(.24)?1:p(.3)?2:0)
  }
 })
+require('./approach.cjs')((...a)=>plane(...a,true))
 fs.writeFileSync(path.join(dir,'planes.js'),'window.LakeData='+JSON.stringify(manifest)+';\n')
 // Data URIs keep the photo canvas exportable when opened from file:// in Chromium.
 const bundle={}

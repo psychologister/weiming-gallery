@@ -180,6 +180,12 @@
       heard.pet = t + 2.65;
       sound(purr, 1, t, gain(.34, out));
       play([[.11, 7], [.45, 9]], t, .079);
+    } else if (type === 'rumble') {
+      heard.rumble=t+2.47
+      sound(purr, 1, t, gain(.32, out))
+    } else if (type === 'hello') {
+      glide(t, 588, 782, .15, .033)
+      glide(t+.16, 782, 523, .28, .025)
     } else if (type === 'bird') {
       heard.bird = t + 1.1;
       bird(t, .026);
