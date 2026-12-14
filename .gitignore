@@ -5,3 +5,6 @@ art/output/
 .env.*
 Thumbs.db
 .DS_Store
+
+# Paint work files. The browser loads the embedded atlas in planes.js.
+walk/lake/*.webp

@@ -1,3 +1,15 @@
+# 未名湖 · 陪猫走到天黑
+
+**[下载游戏与源码 ZIP](https://github.com/psychologister/weiming-gallery/archive/refs/heads/feat/lakeside-walk.zip)**　·　[玩法与六景设计](walk/README.md)　·　[游戏源码](walk/)　·　[分层绘景](art/walk/)
+
+解压后双击 **`walk/play.html`** 即可离线试玩。也可以只把这个文件发给同学。空格自动漫步，A / D 或方向键行走，E 和猫互动，M 翻看手记，P 保存照片。
+
+这条沿湖小路串起 A05、B07、C01、C06、D05 和 E07。跟着橘猫从博雅塔的倒影出发，走过林隙、莲叶和岛上的暮光，在石舫旁等到天黑。
+
+![陪猫走到天黑 · 六景预览](walk/preview.jpg)
+
+---
+
 # 未名湖 · 光影选片
 
 **[打开互动图库](https://psychologister.github.io/weiming-gallery/)**　·　[40 张总览大图](https://psychologister.github.io/weiming-gallery/overview.png)　·　[绘图源码](art/)　·　[下载图库和源码 ZIP](https://github.com/psychologister/weiming-gallery/archive/refs/heads/main.zip)

@@ -1,7 +1,8 @@
 'use strict'
 const { createCanvas,Path2D, ImageData, Image }=require('@napi-rs/canvas'),fs=require('fs'),path=require('path')
 const {Resvg}=require('@resvg/resvg-js')
-const W=1280,H=720, tau=Math.PI*2
+let W=1280
+const H=720, tau=Math.PI*2
 let C,P,S=1,rng=0,style=0,light='jade',sun=500,mode=0,screen=[],sheets=[],id='',cfg,land=0,cast=0
 let seed=n=>{rng=n>>>0},u=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296},R=(a,b)=>a+(b-a)*u(),I=(a,b)=>Math.floor(R(a,b+1)),one=a=>a[Math.floor(u()*a.length)],p=n=>u()<n
 let {sin,cos,min,max,abs,pow,round,sqrt}=Math
@@ -730,3 +731,17 @@ function washLeaves(x,y,w,h,base,lit,k){
  }}
 
 module.exports={run,draw,palettes}
+
+// Render a whole scrolling plane in the same coordinate system as the studies.
+// A single seed and an uninterrupted brush pass span every tile boundary.
+module.exports.plane = function(width,height,scale,initial,brush){
+ const old={W,S,C,cfg,P,rng,style,sun,mode,light}
+ try{
+   W=width;S=scale;C=canvas(width,height);seed(initial)
+   cfg={brush:0,tx:0,y:510};style=0;mode=1;colors('jade')
+   const tint=(colorset,lit,s,src)=>{P=colorset;light=lit;style=s;sun=src}
+   brush({C,R,I,u,p,one,seed,clamp,mix,lerp,tint,leafMass,tree,meadow,bankStone,willow,cascade,pond,bridge,
+          clump,sprig,dab,loc,oval,poly,line,rect,grad,glow,beam,footing,local,spray,bench,flowers,fig,koi})
+   return C.canvas
+ }finally{({W,S,C,cfg,P,rng,style,sun,mode,light}=old)}
+}

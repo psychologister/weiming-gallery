@@ -1,0 +1,279 @@
+'use strict'
+const fs=require('node:fs'),path=require('node:path'),{createCanvas}=require('@napi-rs/canvas')
+const paint=require('../paint.cjs'),route=require('../../walk/route.js')
+const {smooth,ground,step,surface:Y,clamp}=route
+const dir=path.resolve(__dirname,'../../walk/lake')
+fs.mkdirSync(dir,{recursive:true})
+const fields='sky air far mist mid dark ink bark leaf fresh lime tip lake water glint sun shade rock stone white flower bounce'.split(' ')
+const colors=Object.fromEntries(Object.entries(paint.palettes).map(([name,value])=>[name,Object.fromEntries(value.split(' ').map((hex,i)=>[fields[i],'#'+hex]))]))
+const scale=1.25
+const manifest={colors,scale,planes:[]}
+const {abs,floor,max,min,round,sin,cos}=Math
+const write=(name,cv)=>fs.writeFileSync(path.join(dir,name+'.webp'),cv.toBuffer('image/webp',94))
+function plane(name,speed,y,height,seed,render){
+ const width=Math.ceil((route.length*speed+1280)/8)*8
+ const meta={name,speed,y,height,width,parts:[]}
+ manifest.planes.push(meta)
+ const selected=!process.argv[2]||process.argv.slice(2).includes(name)
+ const time=Date.now()
+ let cv
+ if(selected)cv=paint.plane(width,height,scale,seed,g=>{
+   const {C,tint}=g
+   C.translate(0,-y)
+   function at(x,brush=0){
+     const pos=(x-640)/speed,P=route.palette(pos,colors)
+     const key=pos<3590?'jade':pos<7510?'blue':pos<9570?'plum':'amber'
+     // In the shaded stretches, bounced light comes through the opening in the crowns.
+     const source=640+speed*clamp(round(pos/step)*step,0,route.length)+(pos<3000?178:pos<7120?-225:170)
+     tint(P,key,brush,source)
+     return P
+   }
+   render({...g,at,width,speed,here:n=>n*step*speed+640})
+ })
+ // A 4 px bleed beyond each logical edge keeps bilinear sampling within the same painting.
+ for(let x=0,i=0;x<width;x+=1536,i++){
+   const w=min(width-x,1536),file=name+i
+   meta.parts.push([x,w,file])
+   if(!selected)continue
+   const part=createCanvas((w+8)*scale,height*scale),c=part.getContext('2d')
+   c.drawImage(cv,(4-x)*scale,0);write(file,part)
+ }
+ if(selected)console.log(name,width,height,Date.now()-time)
+}
+plane('hills',.22,0,Y,4107,({width,at,R,dab,poly,one})=>{
+ for(let i=0;i<120;i++){
+   let x=R(-120,width+90),y=R(32,199),w=R(38,238),P=at(x)
+   for(let j=0;j<6;j++)dab(x+R(-42,42),y+R(-9,9),w*R(.5,1),R(.42,4.5),-.024,one([P.air,P.tip,P.white]),R(.04,.15))
+ }
+ for(let n=0;n<3;n++){
+   let last=0
+   for(let x=-10;x<=width+10;x+=5){
+     let y=Y-94+19*n+16*sin(.008*x+n)+18*cos(.017*x+n*4)+6*sin(.049*x+n)+R(-5,5)
+     const P=at(x),col=route.mix(P.far,P.mist,n*.26)
+     poly(col,[x-6,last,x,y,x,Y,x-6,Y],.8);last=y
+   }
+ }
+})
+plane('shore',.60,0,Y,3196,({width,at,here,R,u,one,speed,leafMass,mix,tree,loc,glow,willow,rect,clump,dab,poly,line,oval})=>{
+ const towerX=[here(0)-324,here(2)+310,here(5)+192]
+ const things=[
+  ['tower',towerX[0],.97,1,1],['hall',here(0)+238,1.08,0,-1],
+  ['pavilion',here(2)-373,1.12,0,-1],['tower',towerX[1],.91,2,-1],
+  ['pavilion',here(4)+312,1.13,3,-1],['hall',here(5)-372,1,1,1],['tower',towerX[2],.86,1,-1]
+ ]
+ const shade=x=>max(...[1,3].map(i=>1-smooth(375,784,abs(x-here(i)))))
+ for(let j=0;j<2;j++)for(let x=-36;x<width+70;x+=R(37,67)){
+   let P=at(x),b=shade(x),high=j?R(32,65):R(60,102)
+   let cy=Y-high-20*sin(x*.013)-b*R(42,131)
+   if(b>.32){
+     let col=mix(P.mist,P.mid,R(.1,.54)),top=cy-b*R(71,217)
+     line(col,R(6,18),[x,Y,x-20,cy,x+R(-47,47),top],.66)
+     leafMass(x,top,R(65,130),R(46,118)*b,col,P.far,.74)
+   }
+   leafMass(x,cy,R(52,103),R(32,69),mix(P.mist,P.mid,R(.02,.52)),P.far,.96)
+ }
+ for(let x=-41;x<width+90;x+=36){
+   let P=at(x)
+   leafMass(x,Y-29,82,R(53,79),mix(P.mid,P.mist,u()),P.leaf,.85)
+ }
+ for(let [part,x,sc,v,k] of things){
+   let P=at(x)
+   if(part==='tower')glow(x,Y-169,210,249,P.air,.39)
+   loc(part,x,Y-(part==='tower'?21:15),sc,v,k,.99)
+   if(part==='tower'){glow(x,Y-147,129,161,P.far,.21);glow(x,Y-44,151,76,P.mist,.34)}
+ }
+ for(let x=-16;x<width+55;x+=R(19,41)){
+   let P=at(x),b=shade(x),h=R(42,91)*(1+.74*b)
+   for(let [kind,tx] of things)h*=(kind==='tower'?.56:.32)+(kind==='tower'?.44:.68)*smooth(57,149,abs(x-tx))
+   leafMass(x,Y-h*.47,R(34,78),h*.67,mix(P.mid,P.dark,R(.23,.93)),mix(P.leaf,P.fresh,u()),1.06)
+ }
+ for(let i=0;i<6;i++){
+   const points=[[-522,-139,-72,42,410,489],[-316,386],[-541,-172,-84,17,102,511],[-446,336],[-539,-461,100,508],[-273,-188,-133,-53,6,461]][i]
+   for(let dx of points){
+     const x=here(i)+dx,P=at(x)
+     willow(x,Y-2,R(61,95),R(99,164),mix(P.mid,P.dark,.64),mix(P.fresh,P.lime,.4))
+   }
+ }
+ for(let x=-10;x<width+20;x+=6){
+   let P=at(x)
+   rect(P.dark,x,Y-10,7,10)
+   clump(x,Y-9,R(5,20),R(3,10),mix(P.dark,P.bark,u()),.24)
+   dab(x,Y-R(1,10),R(7,35),R(.45,1.78),-.008,one([P.tip,P.bounce,P.ink]),.51)
+ }
+ const bx=here(5)+28
+ at(bx);loc('boat',bx,Y+1,.84,1,-1)
+})
+plane('islets',.78,0,436,218,({at,here,tree,pond,bridge,local,leafMass,meadow,willow,bankStone,R,mix,clump,rect,poly,grad,glow,dab})=>{
+ for(const [i,offset,w,h] of [[.56,-178,265,188],[1,30,876,176],[1.61,-71,170,92],[2.45,-108,182,67],[3,0,842,126],[3.6,88,221,93],[4,-326,245,122],[4.53,0,137,118]]){
+   const cx=here(i)+offset,thick=i===1||i===3,y=411
+   let P=at(cx)
+   for(let x=cx-w+16;x<cx+w;x+=R(42,80)){
+     P=at(x)
+     let z=1-((x-cx)/w)**2
+     let ht=h*z*R(.5,1.3)
+     if(thick){
+       let hh=R(432,632)
+       if(abs(x-cx)>208)tree(x,y-12,R(7,22),hh,R(-140,140),false,false)
+       leafMass(x,R(4,84),R(64,131),R(54,118),mix(P.mid,P.dark,.4),P.leaf,1.05)
+     }
+     leafMass(x,y-ht*.41-22,R(48,100),ht*.61+18,mix(P.dark,P.mid,R(0,.5)),mix(P.leaf,P.fresh,R(.11,.93)),.85)
+   }
+   for(let x=cx-w;x<cx+w;x+=R(21,69)){
+     P=at(x);let dy=R(-3,1)
+     clump(x,y-6,63,12,mix(P.dark,P.ink,.56),.18)
+     if(R(0,1)<.45)bankStone(x,y+dy,R(16,52),R(16,43),.5)
+     meadow(x,y+dy,58,R(24,63),R(0,.81))
+   }
+   if(!thick)willow(cx+30,y-6,136,h+21,P.dark,P.fresh)
+   if(thick)glow(cx+52,207,460,303,P.glint,.26)
+ }
+ for(let i of [.48,4.47]){
+   let x=here(i),P=at(x);bridge(x,394,.82)
+   for(const d of [-1,1]){
+     const a=x+d*174
+     for(let j=0;j<6;j++){
+       let xp=a+d*R(-37,94)
+       bankStone(xp,411,R(30,66),R(15,32))
+       meadow(xp,408,R(31,83),R(20,56),.68,1)
+     }
+   }
+ }
+ for(let [i,dx,s] of [[1.55,0,.93],[2.45,-61,.89],[3.57,42,.73],[0,-314,.92],[0,371,.7],[1.9,20,.68],[2,374,1.01],[2,-416,.6],[3.36,132,.47],[4.74,87,.51]]){
+  const x=here(i)+dx;at(x);pond(x,425,s)
+ }
+})
+plane('wood',1,0,556,5781,({width,at,here,tree,leafMass,cascade,bankStone,glow,meadow,local,spray,sprig,flowers,dab,oval,one,mix,clump,R,u,line,poly,p})=>{
+ const stands=[[33,58,-40],[1128,63,117],[1342,31,-84],[1650,39,93],[1763,17,-95],
+  [2185,71,106],[2279,36,-110],[3340,69,-65],[3450,33,97],[3670,44,-115],
+  [4220,62,122],[4380,39,-55],[5603,61,99],[5810,37,-136],[6216,31,77],
+  [6548,67,-111],[6655,22,93],[7680,51,-116],[7801,34,96],[8150,58,114],
+  [8710,54,105],[9901,71,-128],[10068,27,49],[10478,42,106],[10820,59,120],[11944,65,-88]]
+ for(const [x,w,lean] of stands){
+   const P=at(x),y=ground(x)-5,thick=x>1500&&x<3930||x>5900&&x<8070
+   tree(x,y,w,y*1.21,lean,true,thick)
+   for(let i=0;i<(thick?12:6);i++){
+     let a=x+R(-204,199),b=R(-49,thick?103:28),r=R(53,131)
+     leafMass(a,b,r,r*.67,mix(P.dark,P.ink,u()),mix(P.leaf,P.fresh,R(.05,.8)),.91)
+     if(thick&&p(.6))sprig(a,b,R(47,117),R(.76,2.4),R(9,22),P.dark,P.fresh)
+   }
+   if(x===1128||x===4220||x===10820||x===11944||x===8150){
+     for(let j=0;j<6;j++)cascade(x+R(-177,191),-37,R(36,96),R(170,375),P.dark,P.fresh)
+   }
+   for(let i=0;i<(thick?11:5);i++){
+     let a=x+R(-197,193),z=ground(a)-3,h=R(26,thick?141:74)
+     if(p(.45))bankStone(a,z,R(30,84),h*.55,.7)
+     meadow(a,z,R(50,106),h,u(),p(.5)?1:0)
+   }
+ }
+ for(let i of [1,3]){
+  let x=here(i),a=at(x),d=i===1?114:-92
+  for(let j=0;j<23;j++){
+   let dx=R(-725,697)
+   leafMass(x+dx,R(-43,39)-85*(1-smooth(0,253,abs(dx-d))),R(87,196),R(72,141),mix(a.ink,a.dark,u()),mix(a.dark,a.leaf,.73),.91)
+  }
+  for(let k of [-1,1])for(let j=0;j<104;j++){
+    const X=x+k*R(318,931),Y=ground(X)-3,sz=R(39,193),v=R(-64,64),P=at(X),col=mix(P.ink,P.leaf,u())
+    line(col,1.92,[X,Y,X+v*.4,Y-sz*.63,X+v,Y-sz])
+    if(j%5===0)dab(X+v,Y-sz,14,3,1.57+v*.007,mix(P.bark,P.sun,u()))
+    else dab(X+v*.84,Y-.8*sz,sz*.35,2.74,1.57+v*.008,col,.95,1)
+  }
+ }
+ const fall=here(4)-500
+ at(fall)
+ local(fall,3,1,1,()=>spray(1,-7))
+ for(let j=0;j<108;j++){
+   let x=fall+R(-86,469),y=R(1,146)-.13*(x-fall),P=at(x)
+   for(let i=0;i<4;i++)flowers(x+R(-23,23),y+R(-19,14),R(2,5),mix(P.tip,P.flower,u()))
+ }
+})
+
+
+plane('path',1,396,324,4337,({width,at,R,p,u,one,clump,dab,glow,mix,oval,line,poly,rect,meadow,sprig,bankStone,bench,grad})=>{
+ const strip=(a,b,y1,y2,color)=>poly(color,[a,y1(a),b,y1(b),b,y2(b),a,y2(a)])
+ const back=x=>ground(x)-2-33*smooth(7580,8070,x)+sin(.013*x)*smooth(7560,8250,x)*5
+ const front=x=>back(x)+12+99*smooth(7630,8260,x)
+ for(let x=7640;x<width+100;x+=10){
+   let P=at(x)
+   strip(x-1,x+10,x=>back(x)+6,x=>521+(x-7640)*.43+7*sin(x*.03),mix(P.ink,P.dark,.83))
+ }
+ for(let x=7520;x<width+87;x+=R(18,55)){
+  let P=at(x),h=smooth(7520,8090,x)
+  if(h>.16)meadow(x,back(x)+14,R(27,90)*h,R(16,73)*h,u(),p(.47)?1:0)
+ }
+ for(let x=-45;x<width+85;){
+   let len=R(65,168),nx=x+len,P=at(x),k=smooth(2980,3750,x),t=smooth(7650,8090,x)
+   let col=mix(P.shade,P.stone,R(.08,.49)),h=back(x)
+   if(x<7650){
+     rect(P.ink,x,h+1,len+1,11)
+     let top=mix(P.rock,P.stone,.29+.47*k)
+     poly(mix(P.rock,P.shade,R(.04,.5)),[x,h+5,x+4,h,x+len-4,h,x+len,h+3,x+len-2,h+R(10,15),x+6,h+R(9,14)])
+     poly(top,[x,h+4,x+6,h,x+len-5,h-1,x+len,h+2,x+len*.6,h+4])
+     dab(x+len*.54,h,len*R(.28,.48),R(.91,2),0,P.tip,.73)
+     if(p(.65)&&k<.5)sprig(x,h,21,-1.87,4,P.fresh,P.lime)
+   }else {
+     strip(x-2,nx+1,back,front,mix(P.shade,P.rock,R(.05,.26)))
+     strip(x-1,x+3,back,front,P.rock)
+     for(let j=0;j<13;j++)dab(R(x,nx),h+R(2,9+t*80),R(4,17),R(.45,1.8),0,one([P.rock,P.ink,P.stone]),.21)
+   }
+   x=nx
+ }
+ for(let x=7600;x<width+40;x+=R(22,88)){
+   let P=at(x),h=back(x),d=smooth(7600,8260,x)
+   if(d>.38){
+     let off=x<9520?-80:87
+     poly(P.ink,[x,h,x+R(14,46),h,x+off+53,h+141,x+off,h+141],R(.10,.35))
+     for(let j=0;j<18;j++){
+       let v=R(1,105)
+       clump(x+R(-59,59)+v*.2,h+v,R(6,32),R(1,6),P.ink,.46,R(.06,.25))
+     }
+   }
+ }
+ for(let x=40;x<width;x+=R(56,153)){
+   let P=at(x),isRoad=x>7910,y=ground(x),dy=R(-13,56),glint=R(.42,1)
+   if(isRoad)glow(x,y+dy,R(67,174),R(12,44),P.sun,R(.12,.35))
+   for(let j=0;j<35;j++){
+     let dx=R(-88,88),v=isRoad?dy+R(-15,15):R(-1.8,1.2)
+     dab(x+dx,v+ground(x+dx)-2,R(1,isRoad?42:13),R(.65,isRoad?4.1:1.75),.025,one([P.sun,P.tip,P.stone]),glint*R(.16,.62))
+   }
+ }
+ // A broken edge of stone and plants widens into the island path.
+ for(let x=7632;x<8355;x+=R(18,40)){
+   const z=smooth(7632,8020,x),P=at(x),y=front(x)+z*R(58,163)
+   if(z<.04)continue
+   bankStone(x,y,R(38,125)*z+6,(y-front(x))*.96,.63)
+   if(z>.09)meadow(x,y+5,R(31,104)*z,(y-front(x))*.92,u(),p(.5)?2:0)
+ }
+ for(let x=8210;x<11000;x+=R(7,22)){
+   let P=at(x)
+   dab(x,ground(x)+R(-27,74),R(1,7),R(.78,3.3),R(-1.9,2.7),one([P.lime,P.tip,P.flower]),R(.21,.87))
+ }
+ at(10320);bench(10320,ground(10320)-27,1.11)
+})
+plane('front',1.2,536,184,116,({width,at,here,R,u,p,dab,mix,oval,pond,meadow,bankStone,clump})=>{
+ for(let i of [0,1,2,3,4,5]){
+   for(let d of [-1,1]){
+     let x=here(i)+d*R(484,603),P=at(x)
+     for(let j=0;j<5;j++){
+       let xx=x+R(-87,96)
+       bankStone(xx,735,R(37,95),R(48,121))
+       meadow(xx,744,R(72,158),R(69,156),R(.31,.77),p(.62)?2:1)
+     }
+     if(i===0||i===2)pond(x-d*R(124,195),R(611,676),R(.85,1.13))
+   }
+ }
+ for(let x=440;x<8640;x+=R(391,792)){
+   if(Math.abs((x-640)-Math.round((x-640)/2592)*2592)<393)continue
+   at(x);if(p(.5))pond(x,R(599,697),R(.65,.94))
+   else meadow(x,747,164,119,.56,1)
+ }
+ for(let x=8770;x<width+130;x+=R(31,84)){
+   let P=at(x),y=754-38*smooth(8830,9630,x)+9*sin(.008*x)
+   clump(x,y,143,63,mix(P.ink,P.dark,u()))
+   meadow(x,y+17,R(76,144),R(67,120),R(.11,.7),p(.24)?1:p(.3)?2:0)
+ }
+})
+fs.writeFileSync(path.join(dir,'planes.js'),'window.LakeData='+JSON.stringify(manifest)+';\n')
+// Data URIs keep the photo canvas exportable when opened from file:// in Chromium.
+const bundle={}
+for(const p of manifest.planes)for(const [, ,file] of p.parts)bundle[file]='data:image/webp;base64,'+fs.readFileSync(path.join(dir,file+'.webp')).toString('base64')
+fs.appendFileSync(path.join(dir,'planes.js'),'window.LakePack='+JSON.stringify(bundle)+';\n')
