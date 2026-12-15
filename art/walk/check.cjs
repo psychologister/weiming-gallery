@@ -21,7 +21,8 @@ function advance(g,secs,velocity=0,inspect=()=>{}){
 }
 assert.equal(new Set(N.names).size,5)
 assert.equal(R.scenes.length,10)
-assert.deepEqual(R.scenes.map(s=>s.id),['T02','H01','J01','A05','B07','C01','C06','E07','D05','W01'])
+assert.deepEqual(R.scenes.map(s=>s.id),['T02','H01','Y61','A05','B07','C01','C06','E07','D05','W01'])
+assert.deepEqual([R.scenes[2].title,R.scenes[2].pose,N.names[R.scenes[2].coat]],['燕南暖光',12,'仙草'])
 assert(R.scenes.every(s=>R.stops[s.id]===s.x-640))
 assert.equal(R.scenes.at(-1).x-640,R.length)
 assert.equal(new Set(R.scenes.map(s=>s.id)).size,R.scenes.length)
@@ -65,5 +66,19 @@ for(const page of R.scenes){
  assert(!N.willing(q))
  q.interactions=2
  assert(N.willing(N.make(7050,N.snapshot(g.cats)).find(q=>q.coat===1)))
+}
+{
+ // Both of 仙草's resting spots must be offscreen when the cat changes areas.
+ const g=start(R.stops.Y61+570)
+ const cat=()=>g.cats.find(q=>q.coat===1)
+ cat().interactions=1
+ for(const x of [3001,2399]){
+   const prev=cat().x
+   g.x=x
+   N.tick(g,dt)
+   assert(Math.abs(prev-x)>1280&&Math.abs(cat().x-x)>1280)
+   assert.equal(cat().lo>0,x===3001)
+   assert.equal(cat().interactions,1)
+ }
 }
 console.log('10 scenes / 5 cats · movement, boundaries, waiting, contact, ripples and memory OK')

@@ -3,7 +3,6 @@
 // Run from the repository root after pack.cjs. Uses a fresh offline context.
 const fs=require('node:fs')
 const path=require('node:path')
-const {chromium}=require('playwright')
 const {createCanvas,loadImage}=require('@napi-rs/canvas')
 const {scenes}=require('../../walk/route.js')
 const root=path.resolve(__dirname,'../..')
@@ -33,7 +32,31 @@ window.collectWalk = () => {
  return {ids,times,seconds:g.t}
 }
 `
+async function album(page){
+   const cols=5,w=560,h=315,pad=5
+   const overview=createCanvas(cols*(w+pad)-pad,Math.ceil(scenes.length/cols)*(h+pad)-pad)
+   const c=overview.getContext('2d')
+   c.fillStyle='#0c2325';c.fillRect(0,0,overview.width,overview.height)
+   for(const dir of ['thumbs','images'])fs.mkdirSync(path.join(root,dir),{recursive:true})
+   for(let i=0;i<scenes.length;i++){
+     const id=scenes[i].id
+     const bytes=page?Buffer.from((await page.evaluate(i=>window.photos[i],i)).split(',')[1],'base64'):
+       fs.readFileSync(path.join(root,'images',id+'.jpg'))
+     const im=await loadImage(bytes)
+     if(page){
+       output('images/'+id+'.jpg',bytes)
+       const thumb=createCanvas(480,270)
+       thumb.getContext('2d').drawImage(im,0,0,480,270)
+       output('thumbs/'+id+'.jpg',thumb.toBuffer('image/jpeg',91))
+     }
+     c.drawImage(im,(i%cols)*(w+pad),Math.floor(i/cols)*(h+pad),w,h)
+   }
+   output('overview.png',overview.toBuffer('image/png'))
+   output('walk/preview.jpg',overview.toBuffer('image/jpeg',93))
+}
 async function run(){
+ if(process.argv.includes('--album-only'))return album(null)
+ const {chromium}=require('playwright')
  const source=fs.readFileSync(path.join(root,'walk/play.html'),'utf8')
  const hook='lastFrame=performance.now();requestAnimationFrame(tick)'
  if(!source.includes(hook))throw Error('Cannot find animation clock')
@@ -47,23 +70,7 @@ async function run(){
    const result=await page.evaluate(()=>window.collectWalk())
    console.log(result)
    if(errors.length||result.ids.join()!==scenes.map(s=>s.id).join())throw Error(errors.join()||'Route mismatch')
-   const cols=5,w=560,h=315,pad=5
-   const overview=createCanvas(cols*(w+pad)-pad,Math.ceil(scenes.length/cols)*(h+pad)-pad)
-   const c=overview.getContext('2d')
-   c.fillStyle='#0c2325';c.fillRect(0,0,overview.width,overview.height)
-   for(const dir of ['thumbs','images'])fs.mkdirSync(path.join(root,dir),{recursive:true})
-   for(let i=0;i<scenes.length;i++){
-     const id=scenes[i].id
-     const data=await page.evaluate(i=>window.photos[i],i)
-     const bytes=Buffer.from(data.split(',')[1],'base64'),im=await loadImage(bytes)
-     output('images/'+id+'.jpg',bytes)
-     const thumb=createCanvas(480,270)
-     thumb.getContext('2d').drawImage(im,0,0,480,270)
-     output('thumbs/'+id+'.jpg',thumb.toBuffer('image/jpeg',91))
-     c.drawImage(im,(i%cols)*(w+pad),Math.floor(i/cols)*(h+pad),w,h)
-   }
-   output('overview.png',overview.toBuffer('image/png'))
-   output('walk/preview.jpg',overview.toBuffer('image/jpeg',93))
+   await album(page)
  }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

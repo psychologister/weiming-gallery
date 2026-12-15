@@ -1,9 +1,8 @@
 'use strict'
-// Second teaching building, museum pond and Jingyuan lawn.
+// Second teaching building, museum pond and bamboo courtyard.
 // Only the understorey and the path carry through from one place to the next.
 const {secondHall}=require('./campus.cjs')
 const {historyMuseum}=require('./history.cjs')
-const {jingYuan}=require('./courtyard-elevations.cjs')
 const {ground,smooth,clamp}=require('../../walk/route.js')
 const {sin,cos,abs}=Math
 module.exports=function build(plane){
@@ -47,8 +46,6 @@ module.exports=function build(plane){
      willow(x,393,w,h,mix(P.mid,P.dark,.4),P.fresh)
    }
    P=at(quad)
-   jingYuan(C,quad,418,691)
-   glow(quad+120,283,237,147,'#ffcb86',.16)
    for(const d of [-1,1]){
      for(let j=0;j<6;j++){
        const x=quad+d*(228+j*36)
@@ -86,20 +83,6 @@ module.exports=function build(plane){
      if(abs(x-quad)<155||abs(x-school)<182)rect(mix(P.stone,P.air,.4),x,417,15,108)
      for(let j=0;j<27;j++)dab(x+R(-16,54),R(433+k*43,509),R(4,33),R(.57,2.4),-.013,j%2?P.ink:P.tip,R(.13,.35))
    }
-   // The doors open onto grass. Keep the centre open between two hedges.
-   const P=at(quad)
-   const grass=grad(409,509,'#4b672d','#a4ab4b','#dad376','#78903d','#485b30')
-   poly(grass,[quad-353,414,quad+359,414,quad+412,508,quad-392,509])
-   glow(quad-32,449,292,67,'#fff4a1',.33)
-   for(let j=0;j<1350;j++){
-     const x=quad+345*sin(j*1.743), y=420+82*(.5+.5*cos(j*.7281))
-     dab(x,y,2+6*(1+sin(j*3)),.74,.022,j%3?P.tip:P.dark,.21,1)
-   }
-   poly('#caba8e',[quad-25,415,quad+25,415,quad+47,509,quad-47,509])
-   for(let i=1;i<8;i++){
-     const w=24+i*2.75
-     line(P.shade,1,[quad-w,416+i*11,quad+w,416+i*11],.47)
-   }
    for(let x=1;x<end-48;x+=R(33,67)){
      const P=at(x), around=Math.min(abs(x-school),abs(x-quad),abs(x-hall))
      if(abs(x-quad)<117||abs(x-school)<179||abs(x-hall)<480)continue
@@ -130,7 +113,6 @@ module.exports=function build(plane){
    at(hall)
    for(const [x,y,s] of [[-371,449,.85],[-228,470,.75],[-163,435,.45],[42,476,.39],[257,444,.72],[365,471,1.05]])pond(hall+x,y,s)
    at(school-292);bench(school-279,481,1.03)
-   at(quad+254);bench(quad+254,479,.88)
    C.restore()
    for(let x=end-523;x<end-216;x+=23){
      const P=at(x),t=smooth(end-497,end-204,x)

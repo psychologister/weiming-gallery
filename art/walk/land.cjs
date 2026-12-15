@@ -9,6 +9,7 @@ const fields='sky air far mist mid dark ink bark leaf fresh lime tip lake water 
 const colors=Object.fromEntries(Object.entries(paint.palettes).map(([name,value])=>[name,Object.fromEntries(value.split(' ').map((hex,i)=>[fields[i],'#'+hex]))]))
 // Warm, backlit ginkgo leaves stay legible against the cool stone at the west gate.
 colors.ginkgo=Object.fromEntries('414775 ffac76 b47870 975454 773945 452942 191931 603344 b86121 f4b025 ffda52 fff5b5 172353 355990 dc9863 ffb35b 72506a 373657 cb8866 fff7d2 e75a28 7f6972'.split(' ').map((v,i)=>[fields[i],'#'+v]))
+colors.bluegreen={"sky":"#517484","air":"#ffe49b","far":"#98bfaf","mist":"#4c858c","mid":"#29616a","dark":"#194145","ink":"#081f2b","bark":"#3f4f5b","leaf":"#32734a","fresh":"#7fb557","lime":"#b7d655","tip":"#f9f7a7","lake":"#1f3e5a","water":"#307f8c","glint":"#7ec0ac","sun":"#e8d4a1","shade":"#777c81","rock":"#334856","stone":"#aab2ab","white":"#fffbd4","flower":"#f17d5d","bounce":"#2b7d7f"}
 const scale=1.25
 const manifest={colors,scale,planes:[]}
 const {abs,floor,max,min,round,sin,cos}=Math
@@ -376,10 +377,13 @@ plane('front',1.2,536,184,116,({width,at,here,R,u,p,dab,mix,oval,pond,meadow,ban
    meadow(x,y+17,R(76,144),R(67,120),R(.11,.7),p(.24)?1:p(.3)?2:0)
  }
 })
-require('./approach.cjs')((...a)=>plane(...a,true))
-require('./golden-gate.cjs')(plane)
-fs.writeFileSync(path.join(dir,'planes.js'),'window.LakeData='+JSON.stringify(manifest)+';\n')
-// Data URIs keep the photo canvas exportable when opened from file:// in Chromium.
-const bundle={}
-for(const p of manifest.planes)for(const [, ,file] of p.parts)bundle[file]='data:image/webp;base64,'+fs.readFileSync(path.join(dir,file+'.webp')).toString('base64')
-fs.appendFileSync(path.join(dir,'planes.js'),'window.LakePack='+JSON.stringify(bundle)+';\n')
+async function finish(){
+  require('./approach.cjs')(await require('./warm-layers.cjs')(plane))
+  require('./golden-gate.cjs')(plane)
+  fs.writeFileSync(path.join(dir,'planes.js'),'window.LakeData='+JSON.stringify(manifest)+';\n')
+  // Data URIs keep the photo canvas exportable when opened from file:// in Chromium.
+  const bundle={}
+  for(const p of manifest.planes)for(const [, ,file] of p.parts)bundle[file]='data:image/webp;base64,'+fs.readFileSync(path.join(dir,file+'.webp')).toString('base64')
+  fs.appendFileSync(path.join(dir,'planes.js'),'window.LakePack='+JSON.stringify(bundle)+';\n')
+}
+finish().catch(e=>{console.error(e);process.exitCode=1})

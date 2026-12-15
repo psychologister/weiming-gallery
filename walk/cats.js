@@ -4,19 +4,23 @@
 'use strict'
 const {min,max,abs,sign,sin,PI}=Math,{clamp,smooth,ground}=root.LakeRoute
 const names=['丑橘','仙草','山花','吹雪','扭蛋机']
+// 仙草 rests in the bamboo courtyard and later on the south bank.
+const courtyard=[1,-2630,-520,-1353,[-2440,-2105,-1800,-1353,-1020,-710]]
+const southBank=[1,5960,12265,7368,[6480,7335,7792,8520,9610,10084,10800,11554]]
 const residents=[
  // coat, lower and upper boundaries, first place, favourite resting spots
  [4,-6400,-2760,-5634,[-6170,-5690,-5400,-5050,-4660,-3995,-3510,-3040]],
  [3,12350,14084,13643,[12590,13072,13620,13875]],
- [0,-2630,3530,-1340,[-2230,-1445,-806,-310,95,820,1226,1914,2940,3250]],
+ [0,-308,3530,772,[-159,235,820,1226,1914,2940,3250]],
  [2,3590,5940,5185,[4040,4582,5080,5460]],
- [1,5960,12265,7368,[6480,7335,7792,8520,9610,10084,10800,11554]]
+ southBank
 ]
 const approach=(a,b,d)=>a+clamp(b-a,-d,d)
 const rng=q=>((q.seed=Math.imul(q.seed,1664525)+1013904223>>>0)/4294967296)
-const make=(x,record=[])=>residents.map(([coat,lo,hi,home,spots])=>{
- const saved=record[coat]
- const start=saved&&Number.isFinite(saved.x)?clamp(saved.x,lo,hi):
+const make=(x,record=[])=>residents.map(zone=>
+ settle(zone===southBank&&x<2700?courtyard:zone,x,record?.[zone[0]]))
+function settle([coat,lo,hi,home,spots],x,saved){
+ const start=Number.isFinite(saved?.x)&&saved.x>=lo&&saved.x<=hi?saved.x:
    abs(x-home)>1210&&x>lo&&x<hi?min(x+282,hi):home
  const rest=coat===2?'fish':coat===3?'lying':coat===4?'wash':'sit'
  return {coat,name:names[coat],lo,hi,home,spots,x:start,goal:start,seed:317*coat+41,
@@ -24,7 +28,7 @@ const make=(x,record=[])=>residents.map(([coat,lo,hi,home,spots])=>{
    state:rest,until:2.4+coat*.33,since:0,interactions:saved?.visits||0,show:0,
    seen:false,curious:0,runCount:0,ignoreUntil:0,lastDash:-12,lastFish:-30,ready:false,hop:0,
    pose:{back:0,fish:rest==='fish'?1:0,run:0,sit:rest==='sit'?1:0,lie:rest==='lying'?1:0,stretch:0,lick:0,rub:0}}
-})
+}
 function snapshot(list){
  const record=[]
  for(const q of list)record[q.coat]={x:Math.round(q.x),visits:q.interactions}
@@ -149,13 +153,19 @@ function steer(q,g,dt){
  if(q.x===q.goal&&q.move<.16){
     if(q.state==='walk')enter(q,t,q.next,q.pause)
     if(k&&t>k.delay&&abs(q.x-k.goal)<1){
-       q.dir=[1,5,6,7].includes(k.pose)?1:-k.side
+       q.dir=[1,5,6].includes(k.pose)?1:-k.side
        q.ready=true
     }
  }
 }
 function tick(g,dt){
- for(const q of g.cats){
+ for(const [i,q] of g.cats.entries()){
+   // Switch resting places only while both are several screens out of view.
+   // Separate thresholds avoid churn when the walker changes direction.
+   if(q.coat===1&&!q.invite&&((q.hi<0&&g.x>3000)||(q.lo>0&&g.x<2400))){
+     g.cats[i]=settle(q.hi<0?southBank:courtyard,g.x,{visits:q.interactions})
+     continue
+   }
    const t=g.t,gap=abs(g.x-q.x),k=q.invite
    if(!k&&gap>1840&&(g.x<q.lo-530||g.x>q.hi+530)){q.seen=false;continue}
    if(gap<389&&!q.seen){q.seen=true;q.show=t+3.4}
@@ -170,14 +180,14 @@ function tick(g,dt){
    const p=q.pose
    const turn=near&&facing<0&&(wait||watch||q.state==='sit'||q.state==='lying')
    const fish=q.state==='fish'||(hold&&k.pose===2)
-   const sit=q.state==='sit'||(wait&&t-q.since>1.27)||watch||fish||hold&&[1,3,5,6,7].includes(k.pose)
+   const sit=q.state==='sit'||(wait&&t-q.since>1.27)||watch||fish||hold&&[1,3,5,6,12].includes(k.pose)
    const adjust=(name,val,rate=3.2)=>{p[name]=approach(p[name],val?standing:0,dt*rate)}
    adjust('sit',sit,2.8);adjust('lie',q.state==='lying',2.78)
    adjust('back',turn,3.34);adjust('fish',fish,3.98)
    adjust('stretch',q.state==='stretch',2.28);adjust('lick',q.state==='wash',2.73)
    adjust('rub',stroke&&g.pet>.53,4.02)
    q.pet=approach(q.pet,stroke?g.pet:0,dt*4.14)
-   q.gaze=approach(q.gaze,hold&&[1,4,5,6,7].includes(k.pose)?-.44:near&&!fish&&gap<236?-.2:.041*sin(t*2.2),dt*2.36)
+   q.gaze=approach(q.gaze,hold&&[1,4,5,6].includes(k.pose)?-.44:hold&&k.pose===12?.34:near&&!fish&&gap<236?-.2:.041*sin(t*2.2),dt*2.36)
    q.hop=k&&k.pose===4&&g.settled>=0?sin(PI*smooth(.89,1.89,t-g.settled)):0
    if(q.hop>.02)p.run=max(p.run,q.hop)
  }

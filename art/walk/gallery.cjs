@@ -106,7 +106,7 @@ function show(i,update=true){
  bar.scrollLeft+=b.getBoundingClientRect().left-bar.getBoundingClientRect().left-(bar.clientWidth-b.clientWidth)/2
  if(update)try{history.replaceState(null,'','#'+s.id)}catch{location.hash=s.id}
 }
-function route(){const i=stops.findIndex(s=>s.id===location.hash.slice(1));show(i<0?Math.max(stops.findIndex(s=>s.id==='H01'),0):i,false)}
+function route(){const i=stops.findIndex(s=>s.id===(location.hash==='#J01'?'Y61':location.hash.slice(1)));show(i<0?Math.max(stops.findIndex(s=>s.id==='H01'),0):i,false)}
 function zoom(){document.body.classList.toggle('zoom');$('view').focus({preventScroll:true})}
 $('prev').onclick=()=>show(selected-1);$('next').onclick=()=>show(selected+1)
 $('large').onclick=$('view').onclick=zoom

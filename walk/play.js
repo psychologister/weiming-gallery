@@ -37,16 +37,32 @@ const target=i=>scenes[i].x-70
 const closest=()=>clamp(round((g.x-start-570)/step),0,last)
 const here=()=>abs(g.x-target(closest()))<322?closest():-1
 const size=()=>arr.filter(Boolean).length
-const storage='lake-jingyuan-ten-v1'
+const storage='lake-warm-ten-v1'
+function resume(){
+ try{
+   const current=localStorage.getItem(storage)
+   const saved=JSON.parse(current??localStorage.getItem('lake-jingyuan-ten-v1'))
+   if(!Number.isFinite(saved?.x)||!Array.isArray(saved.memories)||saved.memories.length!==total)return null
+   if(current===null){
+     // The earlier ten-stop album has one different photo. Keep all shared memories.
+     const replaced=scenes.findIndex(s=>s.id==='Y61')
+     if(saved.memories.every(Boolean)){
+       saved.x=saved.furthest=target(replaced)
+       saved.home=false;saved.night=0;saved.cats=[]
+     }
+     saved.memories[replaced]=null
+   }
+   return saved
+ }catch{return null}
+}
 function save(){
  const record={x:g.x,furthest:g.furthest,memories:arr,cats:N.snapshot(g.cats),night:g.night,home:g.home}
  try{localStorage.setItem(storage,JSON.stringify(record))}catch{}
 }
 function begin(keep){
- let stored
- if(keep)try{stored=JSON.parse(localStorage.getItem(storage));if(!stored||!Number.isFinite(stored.x)||!Array.isArray(stored.memories))stored=null}catch{}
+ const stored=keep?resume():null
  const entry=keep?new URLSearchParams(location.search).get('from'):null
- const chosen=entry?scenes.findIndex(s=>s.id===entry):-1
+ const chosen=entry?scenes.findIndex(s=>s.id===(entry==='J01'?'Y61':entry)):-1
  let x=clamp(chosen>=0?target(chosen):stored?.x??target(0),start+154,length+1080)
  g={x,t:0,camera:clamp(x-570,start,length),furthest:chosen>=0?x:max(x,stored?.furthest??x),progress:clamp((x-start-570)/(length-start)),night:chosen>=0?.83*smooth(length-1180,length+568,x):stored?.night||0,
    dir:1,move:0,v:0,look:0,phase:.195*TAU,pet:0,cats:N.make(x,chosen>=0?[]:stored?.cats),partner:null,event:{at:-100,id:-1,x},splashes:[],
@@ -103,7 +119,7 @@ function respond(){
  const q=g.partner,a=g.event
  g.settled=g.t;a.at=g.t;a.x=q.x
  if(a.id===last)g.home=true
- audio.cue(a.pose===5?'bell':a.pose===7?'paper':a.pose===1?'bird':a.pose===2?'fish':a.pose===0||a.pose===-1?'pet':'hello')
+ audio.cue(a.pose===5?'bell':a.pose===12?'lamps':a.pose===1?'bird':a.pose===2?'fish':a.pose===0||a.pose===-1?'pet':'hello')
  if(a.pose===2)g.splashes.push({x:q.x,y:576,t:g.t+.32})
 }
 function record(i){
@@ -191,15 +207,15 @@ function walk(dt){
    const q=g.partner,a=g.event,elapsed=g.t-g.kneel
    if(q.ready&&g.settled<0&&elapsed>.53)respond()
    const age=g.settled<0?-1:g.t-g.settled
-   const timed=[1,4,7].includes(a.pose)
+   const timed=[1,4].includes(a.pose)
    const down=timed?age:elapsed
    if(holding&&!automatic&&a.pose<=0&&age>1.34&&age<1.75+a.extra){
       a.extra=min(a.extra+dt,6.4)
       if(a.extra>1&&age>2.6)audio.cue('rumble')
    }
-   const hold=([5,6,7].includes(a.pose)?2.48:a.pose===4?1.95:a.pose===2?2.35:1.84)+a.extra
+   const hold=([5,6,12].includes(a.pose)?2.48:a.pose===4?1.95:a.pose===2?2.35:1.84)+a.extra
    g.pet=smooth(0,.64,down)*(1-smooth(hold,hold+.73,age))
-   if(!g.collected&&age>(a.pose===4?1.43:a.pose===5?1.93:a.pose===6?1.38:a.pose===7?1.2:1.04)){
+   if(!g.collected&&age>(a.pose===4?1.43:a.pose===5?1.93:a.pose===6?1.38:a.pose===12?1.44:1.04)){
       g.collected=true
       if(a.id>=0)snap=a.id
       else words(a.pose===2?'山花伏低了身子，耳朵跟着水纹转。':a.pose===3?

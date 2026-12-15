@@ -198,9 +198,8 @@
         glide(t,hz,hz*.999,3.8,level)
         glide(t+1.61,hz,hz*.999,2.41,level*.53)
       }
-    } else if(type==='paper'){
-      brush(t,1450,.36,.065)
-      glide(t+.21,660,988,.6,.025)
+    } else if(type==='lamps'){
+      play([[0,0],[.22,4],[.44,7],[.66,9],[.88,12]],t,.049)
     } else if (type === 'photo') {
       brush(t, 830, .07, .16);
       brush(t + .064, 1570, .055, .073);

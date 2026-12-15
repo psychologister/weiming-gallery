@@ -2,7 +2,7 @@
 
 [打开十景图库](https://psychologister.github.io/weiming-gallery/)　·　[从二教出发](https://psychologister.github.io/weiming-gallery/walk/play.html?from=T02)　·　[从校史馆开始](https://psychologister.github.io/weiming-gallery/walk/play.html?from=H01)　·　[下载游戏和完整源码](https://github.com/psychologister/weiming-gallery/archive/refs/heads/main.zip)
 
-在二教花架下遇见扭蛋机，到校史馆前看蜻蜓掠过荷池，再和丑橘到静园放纸鸢。沿未名湖绕行，看落日映红湖心岛。西校门的灯亮起来时，吹雪正好赶到。
+在二教花架下遇见扭蛋机，到校史馆前看蜻蜓掠过荷池，再拐进[燕南暖光](https://psychologister.github.io/weiming-gallery/#Y61)，陪仙草点亮竹径。沿未名湖绕行，看落日映红湖心岛。西校门的灯亮起来时，吹雪正好赶到。
 
 ![十处实机取景](walk/preview.jpg)
 

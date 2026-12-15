@@ -24,11 +24,11 @@
 
 花色与性格另核对了《燕园猫速查手册》开发者公开的 [2026 年 1 月 7 日图鉴存档](https://github.com/circlelq/yan-yuan-mao-su-cha-shou-ce/blob/ae01211329acbc1460846dc237eb122ccc8973d1/manage/数据库备份/20260107225127_142cf673-f232-4b7d-97bb-1cc6cb8ce7fe.json)，按出场顺序可查第 135、51、77、75、112 行。
 
-## 从校史馆到静园
+## 从校史馆到燕南园
 
 参考[北京大学的燕园导览](https://www.pku.edu.cn/visit.html)，把二教到西门内荷花池的路程压缩成一段林荫。校史馆的位置见[校史馆简介](https://www.xsg.pku.edu.cn/about.html)，造型参考[校方建筑介绍](https://news.pku.edu.cn/info/12261/3207521.htm)与[门廊照片](https://gs.ctrip.com/html5/you/sight/beijing1/132561.html)。游戏取景把水面拉近台阶，让门厅和玻璃墙映进水里。
 
-校史馆之后进入[静园草坪](https://zys.pku.edu.cn/web_zys/htmlsub/h32.html)，院落参考[静园六院实景](https://cmlr.pku.edu.cn/images/2025-02/4115c4ddb8ff4330b6d67cc0c4bf8add.jpg)。草坪留出一段视野，让纸鸢从屋脊前升起。游戏压缩了三处取景点间的距离与转向。
+离开荷池后，沿竹径进入燕南园 61 号院。院落位置可对照[燕南园院落位置图](https://img1.bjd.com.cn/2025/08/05/212d558b636c9c4e0de2d3912a08f69955bbb88a.png)。这一景沿用旧版竹径、小楼和窗下的自行车。五盏环灯是为仙草设计的互动，蹲下时由左至右亮起。游戏把院落到湖岸的路程和转弯收进两段林荫里。
 
 ## 从湖边回到西校门
 

@@ -269,26 +269,30 @@ function renderer(canvas){
      oval(6,-.6,1.5,1.3,'#ffbd61');c.restore()
    }
  }
- // The kite stays over Jingyuan. Its line unwinds from the raised wrist.
- function paperKite(px,py,age){
-   const x=640+(LakeRoute.stops.J01-cam)*.78
-   if(x<-368||x>1660)return
-   const f=t*1.21,k=age<0?0:smooth(.1,1.26,age)*(1-smooth(2.1,3.6,age))
-   const u=x+53+50*cos(f*.6)+99*k,v=172+17*sin(f)-85*k
-   if(k>0){
-     c.save();c.beginPath();c.moveTo(px+45,py-127)
-     c.quadraticCurveTo(u-72,v+245,u,v)
-     c.lineWidth=1.23;c.strokeStyle='rgba(255,251,219,'+k*.95+')';c.stroke();c.restore()
+ // Five ring lamps share the bamboo court's parallax. Their notes follow the light.
+ const lamps=[[-386,474],[-248,482],[144,488],[294,474],[458,483]]
+ function gardenLamps(age){
+   const x=640+(LakeRoute.stops.Y61-cam)*layers.court.speed
+   if(x<-540||x>1770)return
+   const fade=1-smooth(2,3.6,age),z=smooth(.1,1.38,age)*fade
+   for(let i=0;i<lamps.length;i++){
+     const [dx,v]=lamps[i],u=x+dx
+     if(u<-79||u>1359)continue
+     const pulse=smooth(0,.46,age-.22*i)*fade
+     const heat=.33+.46*smooth(-470,112,640-u)+.06*sin(t*2+i)+.62*pulse
+     glow(u,v+12,79,48,'#ffe491',.33*heat)
+     fill('#142b29',u-2,v,4,27)
+     oval(u,v,12,12,'#102228')
+     glow(u,v,41,41,'#ffb950',.48*heat)
+     c.beginPath();c.arc(u,v,8.4,0,tau);c.strokeStyle='#ffe590';c.lineWidth=2.6;c.stroke()
+     glow(u,v,14,14,'#fff5ab',.67*heat)
+     glow(u+3,v+43,55,15,'#ffe175',.54*heat)
    }
-   c.save();c.translate(u,v);c.rotate(.19+.22*sin(f))
-   shape([-38,-10,-3,-23,3,-16,37,-11,21,3,8,5,0,27,-9,6,-24,4],'#954032')
-   shape([0,-20,32,-10,4,1,-33,-10],'#ffd095')
-   shape([0,-19,12,-7,0,26,-8,-3],'#e86a3d')
-   for(let i=0;i<16;i++){
-     const a=-6-i*3+10*sin(t*3+i*.32)
-     oval(a,24+4*i,2.5,3.7,i%4===0?'#ffd588':'#bb4836')
+   for(let i=0;i<40;i++){
+     const u=x+835*(dust[i][0]-.5)+18*sin(t+i)
+     const v=483-(125+z*98)*dust[i][1]+sin(t*1.33+i)*24
+     star(u,v,.73+dust[i][3]*1.04,.39+.35*sin(t*1.73+i)+z*.26)
    }
-   c.restore()
  }
  // The warm lights sit just inside the bays. They light the street and the
  // falling leaves independently of the moonlight on the roof and forest.
@@ -342,7 +346,8 @@ function renderer(canvas){
    const sunX=714-(cam-step*5)*.33
    const disk=smooth(9430,10420,cam)*(1-smooth(11180,11935,cam))*(1-night)
    const gap=1-smooth(150,950,min(abs(cam-step),abs(cam-3*step)))
-   const east=816-384*smooth(2180,4120,cam)
+   const gardenDistance=cam-LakeRoute.stops.Y61
+   const east=816-384*smooth(2180,4120,cam)-342*(1-smooth(70,1060,abs(gardenDistance)))
    const point=east+(sunX-east)*smooth(8780,10380,cam)+(474-sunX)*smooth(11280,12430,cam)
    c.setTransform(s,0,0,s,0,0);c.globalAlpha=1
    const base=P.sky
@@ -428,8 +433,10 @@ function renderer(canvas){
        const d=cam+stepNumber*step
        beams(x-d*.24,(1-smooth(39,1140,abs(d)))*amount*(1-night),side)
      }
-     shaft(3,826,-1,.69);shaft(2,443,1,.51);shaft(1,840,-1,.65)
+     shaft(3,826,-1,.69);shaft(2,443,1,.51)
+     if(abs(gardenDistance)<860)beams(781-gardenDistance*.37,.66*(1-smooth(55,860,abs(gardenDistance)))*(1-night),-1)
      if(cam<-920){gladeGarden(g);summerMotes(g,age)}
+     gardenLamps(active&&a.pose===12?age:-1)
    }
    if(cam>9820)plane('avenue')
    const tail=max(1-smooth(-775,-185,g.x),smooth(7760,8410,g.x)),side=cam<-280?1:2*smooth(9280,10180,cam)-1
@@ -453,7 +460,6 @@ function renderer(canvas){
      c.globalCompositeOperation='source-over'
      c=screen;c.drawImage(near,0,0,1280,720)
    }else visitors()
-   paperKite(px,py,active&&a.pose===7?age:-1)
    if(active&&a.pose===4){
      const f=smooth(0,1.37,age),d=smooth(1.93,3.01,age)
      const x=px+46+(1-f)*(sin(t*6)*41-60)+d*55

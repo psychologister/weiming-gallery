@@ -2,12 +2,14 @@
 ;(function(root) {
  const step=2160, start=-3*step, length=6*step, surface=344
  const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), smooth=(a,b,x)=>{const k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
- const ground=x=>508+42*(1-smooth(-841,-117,x))+56*smooth(7630,8330,x)+7*Math.sin((x-8330)/385)*smooth(8330,8440,x)
+ // The bamboo path sits a little higher than the lakeside path.
+ const gardenRise=x=>(1-smooth(570,880,Math.abs(x+1520)))*(14+7*Math.sin((x+20640-8330)/385))
+ const ground=x=>508+gardenRise(x)+42*(1-smooth(-841,-117,x))+56*smooth(7630,8330,x)+7*Math.sin((x-8330)/385)*smooth(8330,8440,x)
  // Negative coordinates precede the lake. The west gate closes the northern arc.
  const scenes=[
   ['T02','花架初晴','二教背面的花架下，扭蛋机和我隔着一小片光，互相眨了眨眼。','蹲下等扭蛋机','二教 · 下沉庭院',4,3],
   ['H01','荷池照影','校史馆前，荷叶托住一颗水珠。扭蛋机仰起脸，看蜻蜓从水面掠过。','和扭蛋机看蜻蜓','校史馆 · 荷花池',4,6],
-  ['J01','静园纸鸢','出了荷池，静园的草地在树影间展开。我把线放长了些，丑橘仰起头，耳朵跟着纸鸢转了半圈。','和丑橘放纸鸢','静园 · 草坪',0,7],
+  ['Y61','燕南暖光','竹影落在小楼的红瓦上。我蹲下来，仙草坐到我面前。小径上的灯一盏盏亮了。','和仙草点亮小径','燕南园 · 61 号院',1,12],
   ['A05','塔影初见','沿树影走到西岸，望见了博雅塔。丑橘等在前面，折回来蹭了蹭我的手。','摸摸丑橘','西岸望塔',0,0],
   ['B07','林隙惊燕','向南走到钟亭下，丑橘忽然停了脚。五只白燕从树影里飞了起来。','和丑橘看燕子','西南岸 · 钟亭下',0,1],
   ['C01','莲叶听鱼','翻尾石鱼一动不动。山花看了好久，荷叶下又钻出一条会动的。','和山花看鱼','西南湾 · 远望北岸四斋',2,2],
@@ -19,7 +21,7 @@
  // Local lighting changes with tree cover. Time of day is tracked separately by the game.
  const keys=[
    [-6480,'pine'],[-5660,'jade'],[-5060,'shadow'],[-4320,'aqua'],[-3590,'jade'],
-   [-3000,'pine'],[-2160,'apricot'],[-1360,'pine'],[-910,'shadow'],[-230,'jade'],
+   [-3000,'pine'],[-2160,'bluegreen'],[-1360,'pine'],[-910,'shadow'],[-230,'jade'],
    [0,'jade'],[870,'jade'],[1870,'shadow'],[2450,'shadow'],[3260,'pine'],[4130,'blue'],
    [4840,'blue'],[5630,'lakeblue'],[6410,'blue'],[7060,'blue'],[7940,'blue'],
    [8620,'clear'],[9290,'apricot'],[9870,'maple'],[10690,'plum'],[11040,'plum'],
