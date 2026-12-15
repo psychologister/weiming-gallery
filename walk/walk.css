@@ -44,7 +44,7 @@ nav{position:absolute;right:var(--edge);top:var(--edge);display:flex;align-items
 #load p{margin:0}#load>div{width:min(280px,70%);height:2px;background:#eac99030;margin-top:12px}
 #load b{background:#ffe5b3;display:block;height:100%;width:0;transition:width .35s}
 #load svg{width:38px;height:38px;color:#ffdf9d}
-dialog{width:min(950px,94vw);padding:0;border:1px solid #e7cb8844;border-radius:15px;background:linear-gradient(145deg,#183f3b,#0b2328);box-shadow:0 28px 80px #0311165e;max-height:91vh;max-height:91dvh;color:var(--cream)}
+dialog{width:min(1050px,94vw);padding:0;border:1px solid #e7cb8844;border-radius:15px;background:linear-gradient(145deg,#183f3b,#0b2328);box-shadow:0 28px 80px #0311165e;max-height:91vh;max-height:91dvh;color:var(--cream)}
 dialog::backdrop{background:#011516b5;backdrop-filter:blur(6px)}
 dialog section{padding:clamp(14px,2.35vw,34px)}
 .heading,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -129,20 +129,6 @@ footer button{border-radius:26px;font-size:14px;padding:10px 17px;border:1px sol
 #catName{position:absolute;transform:translate(-50%,-50%);opacity:0;transition:opacity .55s;pointer-events:none;text-shadow:0 1px 3px #092d2b,0 0 7px #08292d;font:600 clamp(11px,1vw,17px)/1.25 var(--serif);letter-spacing:.12em}
 #catName.show{opacity:1}
 #catName::after{content:"";display:block;margin:4px auto 0;width:4px;height:4px;transform:rotate(45deg);background:#ffe5a3;box-shadow:0 0 4px #fd8}
-@media (orientation:landscape){#memories{grid-template-columns:repeat(4,minmax(0,1fr))}#memories em{font-size:clamp(11px,1.35vw,14px);padding:18px 6px 6px}}
+@media (orientation:landscape){#memories{grid-template-columns:repeat(5,minmax(0,1fr))}#memories em{font-size:clamp(11px,1.35vw,14px);padding:18px 6px 6px}}
 @media (max-width:680px){#memories em{font-size:11px;padding:12px 4px 4px}#memories b{letter-spacing:0;font-size:11px}}
-@media (max-height:430px) and (orientation:landscape){#memories{margin:9px 0;gap:6px}#memories{grid-template-columns:repeat(6,minmax(0,1fr))}#memories button{aspect-ratio:2.18}.how{font-size:12px;line-height:1.5}}
-@media (orientation:portrait) and (max-width:680px){
- #memories{margin:10px 0;gap:6px}
- #memories button{aspect-ratio:2;max-height:max(47px,calc(15dvh - 37px))}
- #memories img{min-height:0;object-fit:cover}
- .how{margin:5px 0;font-size:12px;line-height:1.5}
- footer{margin-top:10px}
- footer button{font-size:12px;padding:9px 7px}
-}
-
-/* Keep sixteen stops inside the compact album and the touch HUD. */
-#trail{gap:6px}
-@media(orientation:landscape) and (min-height:541px){#journal{width:min(954px,93vw,113dvh)}#memories{margin:12px 0;gap:8px}dialog section{padding:clamp(13px,2dvh,22px)}footer{margin-top:10px}}
-@media(max-height:430px) and (orientation:landscape){#memories{grid-template-columns:repeat(6,minmax(0,1fr))}#memories button{aspect-ratio:1.58}#memories em,#memories b{font-size:10px;letter-spacing:0;padding:3px}}
-@media(orientation:portrait){#trail{gap:4px}#trail b{width:4px;height:4px}#trail b.on{width:15px}#memories button{max-height:max(45px,calc(11dvh - 25px))}}
+@media (max-height:430px) and (orientation:landscape){#memories{margin:9px 0;gap:6px}#memories button{aspect-ratio:2.64}.how{font-size:12px;line-height:1.5}}

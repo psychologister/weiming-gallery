@@ -130,7 +130,7 @@
     let lower=PI/2-.16+breath+.31*lag-.095*m
     let hand=lower+.09+.082*m*sin(swing-.39)+.035*sin(t*2.3)
     let len=26.8
-    if(gesture>0&&(!far||![1,4,5,6,7,8].includes(scene))&&scene!==5&&scene!==6&&scene!==8){
+    if(gesture>0&&(!far||![1,4,5,6,7].includes(scene))&&scene!==5&&scene!==6){
       // Reach above the cat first, then let the palm settle onto its forehead.
       const touch=!far&&(scene===-1||scene===0)
       const reach=far?[27,-32,1.18]:scene===7?[46,-129+sin(t*2)*1.5,-.48]:scene===1?[21,-155+sin(t*2)*1.4,-.21]:
@@ -173,10 +173,8 @@
     c.restore()
   }
   function person(c,x,y,dir,phase,move,pet,t,scene=-1){
-    // Eyes, wrist and torso follow the height of each new interaction.
-    if(scene>=9)scene=({9:4,10:1,11:2,12:3,13:7})[scene]
     c.save();c.translate(x,y);c.scale(dir,1)
-    const m=move*(1-pet), look=[1,4,5,6,7,8].includes(scene)
+    const m=move*(1-pet), look=[1,4,5,6,7].includes(scene)
     const p=look?0:pet*(scene===2?.87:1)
     const breath=sin(t*2.55), sway=sin(t*1.27)
     const load=cos(phase*2-.74)

@@ -2,7 +2,7 @@
    Water mirrors the current frame. No actor, bird or highlight is baked into a reflection. */
 ;(function(){
 'use strict'
-const {clamp,smooth,mix,palette,step,length:end,ground,surface:Y}=LakeRoute
+const {clamp,smooth,mix,palette,step,ground,surface:Y}=LakeRoute
 const {cos,sin,abs,min,max,floor,round,PI}=Math,tau=2*PI
 const {planes,colors,scale}=LakeData
 const images=new Map(),layers=Object.fromEntries(planes.map(p=>[p.name,p]))
@@ -31,7 +31,7 @@ function inMoonlight(name,source){
  const ctx=out.getContext('2d')
  ctx.drawImage(source,0,0)
  const img=ctx.getImageData(0,0,out.width,out.height),p=img.data
- const warm=/^(west|side|avenue|ginkgo)/.test(name)
+ const warm=/^(west|avenue|ginkgo)/.test(name)
  const far=/^hills/.test(name), stone=/^path|^lane/.test(name)
  const ramp=far?[[16,41,84],[22,54,114],[39,77,142],[93,139,203],[166,205,244]]:
    stone?[[2,9,31],[12,25,56],[34,56,99],[93,133,188],[183,226,255]]:
@@ -52,7 +52,7 @@ function inMoonlight(name,source){
      let k=warm?.24:0
      const amber=smooth(14,62,r-b)*smooth(59,171,r)
      k+=amber*(warm?.73:stone?.76:.64)
-     if(name.startsWith('west')||name.startsWith('side'))k=max(k,.58)
+     if(name.startsWith('west'))k=max(k,.58)
      p[i]+=(r-p[i])*k;p[i+1]+=(g-p[i+1])*k;p[i+2]+=(b-p[i+2])*k
    }
  }
@@ -85,7 +85,7 @@ function renderer(canvas){
        c.globalAlpha=night
        c.drawImage(inMoonlight(file,src),4*scale,0,w*scale,height*scale,a/s,y,(b-a)/s,height)
        c.globalAlpha=1
-     }else if(cam>end-2250&&warm&&!nightTiles.has(file)){
+     }else if(cam>10900&&warm&&!nightTiles.has(file)){
        warm=false;inMoonlight(file,src)
      }
    }
@@ -221,7 +221,7 @@ function renderer(canvas){
     // Five drifting local groups. Leaves retain their coordinates on a reversal.
     for(let j=0;j<61;j++){
       const [a,b,d,e]=dust[j]
-      const x=-2100+a*1920-cam+49*sin(t*1.21+j)
+      const x=-6410+a*5520-cam+49*sin(t*1.21+j)
       if(x<-50||x>1330)continue
       const y=(b*603+t*(14+21*e))%603-41
       c.save();c.translate(x,y);c.rotate(1.8*cos(j+t*.81)+j)
@@ -239,23 +239,19 @@ function renderer(canvas){
    }
    leaves()
  }
+ // The museum's pond mirrors the actual glass and the changing tree line.
  function lotus(){
-   const cx=661+(LakeRoute.stops.H01-cam)*.90
-   if(cx<-535||cx>1815)return
-   // Clip to the rock rim, then mirror the visible glass, steps and willow trees.
-   c.save();c.beginPath()
-   c.moveTo(cx-494,395);c.lineTo(cx+494,395)
-   c.bezierCurveTo(cx+439,422,cx+497,463,cx+465,520)
-   c.lineTo(cx-466,520);c.bezierCurveTo(cx-454,487,cx-520,471,cx-494,395)
-   c.closePath();c.clip()
-   fill(grad(395,125,P.glint,P.water,P.lake),cx-535,395,1070,125)
-   reflect(395,125,.80,.85,5,1.37)
-   glow(cx+45,450,191,82,P.air,.29*(1-night*.9))
-   ripples(396,112,.90,201,[P.lake,P.white,P.glint],cx+51)
+   const cx=661-(cam+2*step)*.9
+   if(cx<-551||cx>1831)return
+   c.save();c.beginPath();c.rect(cx-551,395,1102,112);c.clip()
+   fill(grad(395,112,P.glint,P.water,P.lake),cx-551,395,1102,112)
+   reflect(395,110,.8,.85,5,1.37)
+   glow(cx+45,447,191,82,P.air,.29)
+   ripples(396,98,.9,195,[P.lake,P.white,P.glint],cx+51)
    c.restore()
  }
  function summerMotes(g,age){
-   const cx=640-(cam-LakeRoute.stops.H01)*.88
+   const cx=640-(cam+2*step)*.88
    if(cx<-350||cx>1630)return
    const play=g.event.pose===6&&age>0?smooth(0,1.21,age)*(1-smooth(2.12,4.21,age)):0
    for(let j=0;j<3;j++){
@@ -273,22 +269,31 @@ function renderer(canvas){
      oval(6,-.6,1.5,1.3,'#ffbd61');c.restore()
    }
  }
- function paperFlight(px,py,age){
-   const a=smooth(.57,3.72,age),m=smooth(.36,.66,age)*(1-smooth(3.5,4.1,age))
-   if(!m)return
-   const x=px+46+712*a,y=py-135-210*sin(PI*.85*a)-46*a
-   c.save();c.translate(x,y);c.rotate(-.61*cos(a*PI)+.09*sin(a*17));c.scale(m*(1-a*.55),m*(1-a*.55))
-   glow(0,0,62,47,'#ffde8c',.29)
-   shape([-21,-13,27,0,-11,3],'#fffbe6')
-   shape([-11,3,27,0,-5,14],'#af8a7a')
-   shape([-13,7,27,0,-5,14,-5,10],'#ffe7b8')
-   shape([-23,7,27,0,-6,11],'#fffcde')
+ // The kite stays over Jingyuan. Its line unwinds from the raised wrist.
+ function paperKite(px,py,age){
+   const x=640+(LakeRoute.stops.J01-cam)*.78
+   if(x<-368||x>1660)return
+   const f=t*1.21,k=age<0?0:smooth(.1,1.26,age)*(1-smooth(2.1,3.6,age))
+   const u=x+53+50*cos(f*.6)+99*k,v=172+17*sin(f)-85*k
+   if(k>0){
+     c.save();c.beginPath();c.moveTo(px+45,py-127)
+     c.quadraticCurveTo(u-72,v+245,u,v)
+     c.lineWidth=1.23;c.strokeStyle='rgba(255,251,219,'+k*.95+')';c.stroke();c.restore()
+   }
+   c.save();c.translate(u,v);c.rotate(.19+.22*sin(f))
+   shape([-38,-10,-3,-23,3,-16,37,-11,21,3,8,5,0,27,-9,6,-24,4],'#954032')
+   shape([0,-20,32,-10,4,1,-33,-10],'#ffd095')
+   shape([0,-19,12,-7,0,26,-8,-3],'#e86a3d')
+   for(let i=0;i<16;i++){
+     const a=-6-i*3+10*sin(t*3+i*.32)
+     oval(a,24+4*i,2.5,3.7,i%4===0?'#ffd588':'#bb4836')
+   }
    c.restore()
  }
  // The warm lights sit just inside the bays. They light the street and the
  // falling leaves independently of the moonlight on the roof and forest.
  function lanterns(){
-   const x=652+(end-cam)*.78,light=smooth(.03,.92,night)
+   const x=652+(6*step-cam)*.78,light=smooth(.03,.92,night)
    if(x>1920)return
    for(const d of [-1,1]){
      const a=x+203*d,h=256,lit=smooth(d<0?.28:.61,d<0?.72:.99,night)
@@ -308,23 +313,10 @@ function renderer(canvas){
    }
    glow(x,387,83,82,'#ffb55c',.35*light)
  }
- function windowLight(){
-   const x=649+(end-cam)*.78
-   if(x>1710)return
-   const lit=smooth(.11,.99,night)
-   for(let dx of [-55.76,85.28]){
-     glow(x+dx,313,61,65,'#ff8734',lit*.68)
-     glow(x+dx,313,21,22,'#ffca6d',lit*.89)
-     oval(x+dx,312,3,4,'#fff7c0',lit)
-     glow(x+dx,476,78,36,'#ffb862',lit*.41)
-   }
-   glow(x-199,318,109,122,'#ffab4c',lit*.34)
-   glow(x-199,454,103,27,'#ffbc62',lit*.37)
- }
  function leaves(){
    if(cam<9030)return
-   for(let i=0;i<85;i++){
-     const a=dust[55+i],x=(i<39?9780+a[0]*3160:end-5900+a[0]*7200)-cam
+   for(let i=0;i<79;i++){
+     const a=dust[55+i],x=9670-cam+a[0]*4680
      if(x<-144||x>1427)continue
      const y=(a[1]*640+t*(24+31*a[2]))%640-44
      c.save();c.translate(x+54*sin(t*.94+i),y);c.rotate(.71*sin(t*1.28+i)+i)
@@ -336,50 +328,6 @@ function renderer(canvas){
      c.restore()
    }
  }
- // Place effects by their host layer. A butterfly may briefly leave the
- // meadow to alight on the player's sleeve, then returns to its own flight.
- const anchor=(id,speed=.78)=>640+(LakeRoute.stops[id]-cam)*speed
- function gardenLife(g,a,age,px,py){
-   const local=(pose)=>a.pose===pose&&age>0?smooth(.1,1.38,age)*(1-smooth(2,3.6,age)):0
-   let x=anchor('Y66'),z=local(9)
-   if(x>-530&&x<1810){
-     for(let i=0;i<5;i++){
-       const f=1.35*t+2.39*i,k=i===0?z:0
-       let u=x+12+cos(f*.62)*260+37*sin(i*5),v=432+37*sin(f)+23*cos(f*.68+i)
-       u+=k*(px+56-u);v+=k*(py-107-v)
-       const col=i%3?'#ffec91':'#ffb436',sz=i===0?1.35:.73+.31*sin(i)
-       glow(u,v,27,24,'#ffef92',.24)
-       c.save();c.translate(u,v);c.rotate(.34*sin(f));c.scale(sz,sz)
-       const w=.17+.83*abs(sin(t*10+i))
-       for(let d of [-1,1]){
-         c.save();c.scale(w*d,1)
-         shape([0,0,3,-8,12,-10,11,-4,7,1,4,2],col)
-         shape([0,1,8,0,8,5,4,6,0,3],'#fff8d1')
-         c.restore()
-       }
-       oval(0,0,.8,4,'#693c27');c.restore()
-     }
-   }
-   x=anchor('J01');z=local(13)
-   if(x>-550&&x<1850){
-     const f=t*1.21
-     const u=x+101+58*cos(f*.6)+96*z,v=159+27*sin(f)-91*z
-     if(z>0){
-       c.save();c.beginPath();c.moveTo(px+45,py-127)
-       c.quadraticCurveTo(u-59,v+280,u,v);c.lineWidth=1.25;c.strokeStyle='rgba(255,251,219,'+z*.87+')';c.stroke();c.restore()
-     }
-     c.save();c.translate(u,v);c.rotate(.23+.23*sin(f))
-     shape([-38,-10,-3,-23,3,-16,37,-11,21,3,8,5,0,27,-9,6,-24,4],'#954032')
-     shape([0,-20,32,-10,4,1,-33,-10],'#ffd095')
-     shape([0,-19,12,-7,0,26,-8,-3],'#e86a3d')
-     for(let i=0;i<16;i++){
-       const a=-6-i*3+10*sin(t*3+i*.32)
-       oval(a,24+4*i,2.5,3.7,i%4===0?'#ffd588':'#bb4836')
-     }
-     c.restore()
-   }
- }
-
  const frame=(g)=>{
    cam=g.camera;t=g.t;night=g.night;warm=true
    P=palette(cam,colors)
@@ -390,7 +338,7 @@ function renderer(canvas){
    const a=g.event,age=t-a.at,active=age>0&&age<4.2
    const burst=i=>active&&a.pose===i?smooth(.22,2.1,age)*(1-smooth(2.4,4.2,age)):0
    const pose=g.kneel>=0?a.pose:-1
-   const sunY=105+68*smooth(8540,10800,cam)
+   const sunY=66+84*g.progress+28*smooth(.75,.89,g.progress)
    const sunX=714-(cam-step*5)*.33
    const disk=smooth(9430,10420,cam)*(1-smooth(11180,11935,cam))*(1-night)
    const gap=1-smooth(150,950,min(abs(cam-step),abs(cam-3*step)))
@@ -410,8 +358,8 @@ function renderer(canvas){
      for(let i=11;i<97;i++){const [x,y,z]=dust[i];star((x*1510+4530-cam*.06)%1510,y*201,.61+1.11*z,night*(.48+.4*sin(t*.83+i)))}
    }
    if(night>.06&&cam>7750){
-     const bend=smooth(9600,end-810,cam)
-     const mx=(786+.17*(8640-cam))*(1-bend)+(678+.15*(end-cam))*bend
+     const bend=smooth(9600,12150,cam)
+     const mx=(786+.17*(8640-cam))*(1-bend)+(678+.15*(12960-cam))*bend
      const my=102-14*night-26*bend
      glow(mx,my,129,125,'#6bc8ff',night*.41);glow(mx,my,53,56,'#fff3bc',night*.38)
      c.save();c.translate(mx,my);c.rotate(.55)
@@ -446,15 +394,8 @@ function renderer(canvas){
      c=bank;c.setTransform(s,0,0,s,0,0)
      c.clearRect(0,0,1280,720)
    }
-   if(cam>10100){
-     plane('orchard')
-     if(cam>end-3490)plane('ginkgo')
-     plane('homes')
-     lotus()
-     plane('walls')
-   }
-   if(cam>end-3490){
-     if(LakeRoute.west){plane('west');lanterns()}else{plane('side');windowLight()}
+   if(cam>9570){
+     plane('ginkgo');plane('west');lanterns()
    }
    plane('wood')
    beams(790-(cam-step)*.48,(1-night*.91)*(1-smooth(200,1090,abs(cam-step))),-1)
@@ -482,23 +423,15 @@ function renderer(canvas){
    }
    plane('path')
    if(cam<385){
-     plane('garden');plane('campus');plane('court');plane('lane')
+     plane('garden');plane('campus');lotus();plane('court');plane('lane')
      const shaft=(stepNumber,x,side,amount)=>{
        const d=cam+stepNumber*step
        beams(x-d*.24,(1-smooth(39,1140,abs(d)))*amount*(1-night),side)
      }
-     shaft(1,826,-1,.69)
-     if(cam<100)gladeGarden(g)
+     shaft(3,826,-1,.69);shaft(2,443,1,.51);shaft(1,840,-1,.65)
+     if(cam<-920){gladeGarden(g);summerMotes(g,age)}
    }
-   if(cam>10500){
-      plane('arbours')
-      for(const [id,u,k,d] of [['Y66',639,.61,1],['J01',541,.43,1],['H01',486,.65,1]]){
-        let dx=cam-LakeRoute.stops[id]
-        if(abs(dx)<861)beams(u-dx*.37,k*(1-smooth(55,860,abs(dx)))*(1-night),d)
-      }
-   }
-   if(cam>end-3200)plane('avenue')
-   if(cam>LakeRoute.stops.H01-1280)summerMotes(g,age)
+   if(cam>9820)plane('avenue')
    const tail=max(1-smooth(-775,-185,g.x),smooth(7760,8410,g.x)),side=cam<-280?1:2*smooth(9280,10180,cam)-1
    if(tail>.04){
      c=bank;c.setTransform(s,0,0,s,0,0);c.clearRect(0,0,1280,720)
@@ -520,8 +453,7 @@ function renderer(canvas){
      c.globalCompositeOperation='source-over'
      c=screen;c.drawImage(near,0,0,1280,720)
    }else visitors()
-   if(cam>LakeRoute.stops.Y66-1620&&cam<LakeRoute.stops.J01+1620)gardenLife(g,a,age,px,py)
-   if(active&&a.pose===7)paperFlight(px,py,age)
+   paperKite(px,py,active&&a.pose===7?age:-1)
    if(active&&a.pose===4){
      const f=smooth(0,1.37,age),d=smooth(1.93,3.01,age)
      const x=px+46+(1-f)*(sin(t*6)*41-60)+d*55
@@ -538,7 +470,7 @@ function renderer(canvas){
        if(f>0&&f<1)star((g.partner?.x??a.x)-cam+(a1-.5)*f*193,ground(a.x)-45-f*(54+91*d),2.5*sin(f*PI)+.5,sin(PI*f))
      }
    }
-   plane('front');if(cam<320)plane('border');if(cam>10900)plane('herbs')
+   plane('front');if(cam<320)plane('border')
    const past=smooth(4300,10100,g.furthest-g.x)
    if(past>.01&&night<.99)fill(grad(0,720,'#795488','#ee8544','#2b3463'),0,0,1280,720,past*.17*(1-night))
    if(night>.001){

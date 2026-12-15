@@ -50,30 +50,6 @@ function suite(t){
  }
  return {wall,window,tiled,steps,ink,ox,cream}
 }
-function villa61(C,x,y,width){
- elevation(C,x,y,width,432,268,t=>{
-  const {f,r,l,g,light}=t,{wall,window,tiled,steps,ink,ox,cream}=suite(t)
-  const tile=['#d78664','#ac5345','#754049']
-  wall(81,64,326,196);wall(321,11,20,74);r('#594859',318,9,26,7)
-  r(ink,81,78,326,21,.52);r(ink,81,167,326,5,.38);r('#e0b49b',81,165,326,3)
-  for(let j of [110,178,251,339]){
-   window(j,108,37,40,j==178||j==339)
-   window(j,187,37,43,j!=339)
-  }
-  tiled(61,28,363,51,63,tile)
-  wall(21,162,105,94)
-  window(33,185,82,46,true,6)
-  tiled(8,136,134,30,27,tile)
-  r(ink,158,167,58,82);r(ox,164,173,48,78)
-  window(171,180,31,40,true,2);steps(187,248,70)
-  for(let u of [144,222]){r('#74423d',u,167,8,81);r('#c17c61',u,170,2,77)}
-  tiled(126,141,124,22,20,tile)
-  f('#392952','M22 184L66 168L184 179L152 209L117 249H22Z',.18)
-  light(176,198,62,76,51);light(349,124,61,66,32,.62)
-  for(let a of [275,326]){l(ink,'M'+a+' 219a19 19 0 1 0 .1 0',2)}
-  l(ink,'M275 238l21 -28l9 28h-30m30 0l14 -27h-23m30 27l-11 -34h8m-18 34l-12 -34h-5h13',2.5)
- })
-}
 function jingYuan(C,x,y,width){
  elevation(C,x,y,width,792,264,t=>{
   const {r,f,g,o,rnd,light,group}=t,{wall,window,tiled,steps,ink,ox,cream}=suite(t)
@@ -104,4 +80,4 @@ function jingYuan(C,x,y,width){
   light(401,210,105,73,70,.54);light(566,168,82,65,39,.48)
  })
 }
-module.exports={villa61,jingYuan}
+module.exports={jingYuan}

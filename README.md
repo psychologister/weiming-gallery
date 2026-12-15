@@ -1,10 +1,10 @@
 # 未名湖 · 陪猫走到天黑
 
-[打开十二景图库](https://psychologister.github.io/weiming-gallery/)　·　[从二教出发](https://psychologister.github.io/weiming-gallery/walk/play.html)　·　[从燕南园开始](https://psychologister.github.io/weiming-gallery/walk/play.html?from=Y66)　·　[下载游戏和完整源码](https://github.com/psychologister/weiming-gallery/archive/refs/heads/main.zip)
+[打开十景图库](https://psychologister.github.io/weiming-gallery/)　·　[从二教出发](https://psychologister.github.io/weiming-gallery/walk/play.html?from=T02)　·　[从校史馆开始](https://psychologister.github.io/weiming-gallery/walk/play.html?from=H01)　·　[下载游戏和完整源码](https://github.com/psychologister/weiming-gallery/archive/refs/heads/main.zip)
 
-在二教花架下遇见扭蛋机，绕过未名湖与湖心岛。从树下望向燕南园，浅色的小路绕过草地，通向红窗和三道砖拱。伸出手，和仙草等一只黄蝶落下。穿过竹林，跟吹雪去静园放风筝，天黑前走到西南门。
+在二教花架下遇见扭蛋机，到校史馆前看蜻蜓掠过荷池，再和丑橘到静园放纸鸢。沿未名湖绕行，看落日映红湖心岛。西校门的灯亮起来时，吹雪正好赶到。
 
-![十二处实机取景](walk/preview.jpg)
+![十处实机取景](walk/preview.jpg)
 
 **离线玩**　解压后直接打开 [walk/play.html](walk/play.html)，也可以只分享这个文件。方向键或 A / D 走路，E 与猫互动，空格自动漫步，M 翻手记，P 存照片。手机建议横屏。
 

@@ -22,7 +22,7 @@ for(const offline of [false,true]){
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f211e">
-<title>燕园十二景 · 陪猫走到天黑</title>
+<title>燕园十景 · 陪猫走到天黑</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;--paper:#fff4d9;--gold:#f5d99b;--muted:#b1c5b8;--line:#c8e1b328;--serif:"Songti SC","Noto Serif CJK SC","SimSun",serif}
 body{min-height:100vh;min-height:100svh;margin:0;padding:0 4.4vw;color:var(--paper);background:radial-gradient(ellipse at 42% 24%,#254335 0%,#10221e 62%,#0c1a19 100%);font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
@@ -45,11 +45,11 @@ img{display:block;object-fit:contain;width:100%;height:auto;aspect-ratio:16/9;us
 .tools{gap:14px}#go{color:#203832;background:var(--paper);border-radius:28px;font-size:15px;font-weight:600;padding:0 21px;height:44px}
 #go:hover{background:var(--gold)}
 #strip{display:flex;align-items:center;overflow:auto;gap:10px;padding:5px 4px 9px;scrollbar-width:thin;scrollbar-color:#97ae8845 transparent;overscroll-behavior-x:contain}
-#strip button{width:clamp(84px,10.1%,155px);flex:none;border-radius:3px;opacity:.62}#strip img,#all img{border-radius:3px}
+#strip button{width:max(76px,calc((100% - 90px)/10));flex:none;border-radius:3px;opacity:.62}#strip img,#all img{border-radius:3px}
 #strip button[aria-current=true],#strip button:hover{outline:2px solid var(--gold);outline-offset:2px;opacity:1}
 dialog{padding:20px 30px 30px;background:#142923;color:var(--paper);width:min(1280px,95vw);border:1px solid var(--line);border-radius:14px}
 dialog::backdrop{background:#06130fd9;backdrop-filter:blur(6px)}
-.head{margin-bottom:18px}#all{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 14px}
+.head{margin-bottom:18px}#all{display:grid;grid-template-columns:repeat(5,1fr);gap:20px 14px}
 #all button{flex-direction:column;align-items:flex-start;text-align:left}#all button[aria-current=true]{color:var(--gold)}
 #all button[aria-current=true] img{outline:2px solid var(--gold);outline-offset:2px}
 body.zoom{background:#07100f;overflow:hidden}body.zoom header,body.zoom .info,body.zoom #strip{display:none}
@@ -61,14 +61,14 @@ body.zoom #prev{left:15px}body.zoom #next{right:15px}
  body{padding:0 14px}header{height:68px}h1{font-size:18px;gap:6px}h1 svg{width:24px;height:24px}nav{gap:14px;font-size:13px}nav a{padding:0;border:0}nav button,nav a{gap:4px}nav a svg{display:none}
  .title{display:grid;grid-template-columns:auto 1fr;gap:4px 10px}#num{grid-row:1/3;font-size:13px}#place{grid-column:2;font-size:12px}.title h2{font-size:18px}
  #go{height:38px;font-size:13px;padding:0 13px;gap:4px}#go svg{width:16px}.tools button{display:none}
- #strip{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:5px 4px}#strip button{width:100%}
+ #strip{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;padding:5px 4px}#strip button{width:100%}
  #prev,#next{height:34px;width:34px}#prev{left:6px}#next{right:6px}dialog{padding:14px}#all{grid-template-columns:repeat(2,1fr);font-size:13px}
 }
 @media(max-width:375px){#num,nav button svg{display:none}.title{display:block}h1{font-size:16px}#go{padding:0 10px}}
 @media(max-height:530px) and (orientation:landscape){main{width:min(100%,max(420px,calc((100svh - 112px)*1.77778)))}header{height:48px}h1{font-size:18px}h1 svg{height:24px}.info{min-height:64px}#place{display:none}.title{display:flex}#prev{left:7px}#next{right:7px}}
 </style>
 </head><body>
-<header><h1>${brand}燕园十二景</h1><nav>
+<header><h1>${brand}燕园十景</h1><nav>
 <button id="browse">${grid}全部场景</button><a href="walk/play.html">进入游戏${play}</a>
 </nav></header>
 <main>
@@ -106,7 +106,7 @@ function show(i,update=true){
  bar.scrollLeft+=b.getBoundingClientRect().left-bar.getBoundingClientRect().left-(bar.clientWidth-b.clientWidth)/2
  if(update)try{history.replaceState(null,'','#'+s.id)}catch{location.hash=s.id}
 }
-function route(){const i=stops.findIndex(s=>s.id===location.hash.slice(1));show(i<0?Math.max(stops.findIndex(s=>s.id==='Y66'),0):i,false)}
+function route(){const i=stops.findIndex(s=>s.id===location.hash.slice(1));show(i<0?Math.max(stops.findIndex(s=>s.id==='H01'),0):i,false)}
 function zoom(){document.body.classList.toggle('zoom');$('view').focus({preventScroll:true})}
 $('prev').onclick=()=>show(selected-1);$('next').onclick=()=>show(selected+1)
 $('large').onclick=$('view').onclick=zoom

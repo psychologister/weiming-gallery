@@ -3,14 +3,13 @@
 // stays open to a strip of evening sky. All positions are relative to the
 // centre of the gate, so the façade and the lamps never drift apart.
 const {westGate}=require('./campus.cjs')
-const {sideGate}=require('./sidegate.cjs')
-const {ground,smooth,length,step}=require('../../walk/route.js')
+const {ground,smooth}=require('../../walk/route.js')
 const {abs,sin,cos}=Math
 
 module.exports=function ending(make){
  const plane=(...args)=>make(...args,'gate')
  plane('ginkgo',.60,0,536,855,({at,here,width,R,dab,tree,rect,poly,grad,glow,leafMass,mix,one,p})=>{
-   const x0=here(length/step)+16
+   const x0=here(6)+16
    let P=at(x0)
    // Hills and roof shadows dissolve into warm light through the opening.
    poly(grad(225,422,'#443966','#605480','#e88a52','#873945'),[x0-668,281,x0-247,229,x0,237,x0+228,224,x0+668,280,x0+690,456,x0-680,456])
@@ -32,7 +31,7 @@ module.exports=function ending(make){
    }
  })
  plane('west',.78,0,540,281,({C,here,width,at,R,p,one,leafMass,glow,mix,tree,rect,dab,meadow,bankStone,poly,grad})=>{
-   const gate=here(length/step)+12
+   const gate=here(6)+12
    let P=at(gate)
    for(const d of [-1,1]){
      const x=gate+d*495
@@ -72,43 +71,11 @@ module.exports=function ending(make){
      }
    }
  })
- // The everyday south-west entrance has no stone lions or grand stairs.
- // Its own open gateway moves in front of the same line of backlit trees.
- plane('side',.78,0,544,5419,({C,here,at,width,R,u,one,p,tree,rect,grad,poly,leafMass,glow,dab,mix,meadow})=>{
-   const centre=here(length/step)+9
-   let P=at(centre)
-   rect(grad(363,548,'#674453','#905d5b','#715568','#36405c'),centre-526,399,1052,145)
-   for(let j=0;j<36;j++){
-     let x=centre+R(-520,514)
-     poly(P.ink,[x,430,x+21,426,x+143,542,x+84,542],.17)
-   }
-   for(let j=0;j<680;j++){
-     let x=centre+R(-512,513),y=R(442,536)
-     dab(x,y,R(2,11),R(.54,2.25),R(-.23,.17),one([P.ink,P.air,P.rock,P.fresh,P.sun]),R(.25,.71))
-   }
-   sideGate(C,centre,453,656)
-   glow(centre-191,338,116,106,'#ffa54c',.23)
-   for(const d of [-1,1]){
-      for(let j=0;j<10;j++){
-         const x=centre+d*(394+j*58)
-         P=at(x)
-         tree(x,436,R(27,43),R(283,418),R(-71,86),false,false)
-         leafMass(x,322,R(82,139),R(97,188),mix(P.dark,P.mid,.55),P.leaf,.91)
-         leafMass(x,433,121,96,P.dark,mix(P.leaf,P.fresh,.5),.9)
-         if(j<8)rect(P.dark,x-59,468,118,68)
-         meadow(x,514,R(58,121),R(56,105),u(),2)
-      }
-      for(let n=0;n<14;n++){
-         let x=centre+d*R(152,461)
-         meadow(x,510,R(22,68),R(22,67),u(),1)
-      }
-   }
- })
  plane('avenue',1,0,544,1316,({C,width,at,here,R,p,u,tree,rect,poly,mix,dab,glow,leafMass,clump,meadow,bankStone,one,line,local})=>{
-   const gate=here(length/step)
+   const gate=here(6)
    // A rising bank closes the last view onto the water. No hard vertical cut.
    for(let x=gate-949;x<width+37;x+=10){
-     const P=at(x),h=ground(x-gate+length+640)-36
+     const P=at(x),h=ground(x-gate+13600)-36
      const k=smooth(0,359,x-gate+946)*smooth(288,488,abs(x-gate))
      if(k>.01)rect(P.dark,x,h-88*k,11,100*k+10)
      if(k>.05&&abs(x-gate)>310&&p(.4))bankStone(x,h,R(17,76),R(26,72)*k,.47)
@@ -121,12 +88,12 @@ module.exports=function ending(make){
      },tilt)
    }
    const hedges=()=>{for(let j=0;j<25;j++){
-     const a=gate-883+j*9,P=at(a),y=ground(a-gate+length+640)-29
+     const a=gate-883+j*9,P=at(a),y=ground(a-gate+13600)-29
      leafMass(a,y-54,59,51+38*sin(.11*j),P.dark,mix(P.mid,P.leaf,.8),.71)
      meadow(a,y+8,62,R(41,94),.4,1)
    }}
    for(const [dx,w,l] of [[-1035,31,-43],[-853,65,-91],[-762,23,111],[-600,55,94],[-470,49,-82],[497,54,121],[591,81,-135],[741,45,-80]]){
-     const x=gate+dx,P=at(x),h=ground(x-gate+length+640)-34
+     const x=gate+dx,P=at(x),h=ground(x-gate+13600)-34
      tree(x,h,w,637,l,true,true)
      const d=dx>0?-1:1
      for(let j=0;j<22;j++){

@@ -47,7 +47,7 @@ async function run(){
    const result=await page.evaluate(()=>window.collectWalk())
    console.log(result)
    if(errors.length||result.ids.join()!==scenes.map(s=>s.id).join())throw Error(errors.join()||'Route mismatch')
-   const cols=4,w=624,h=351,pad=5
+   const cols=5,w=560,h=315,pad=5
    const overview=createCanvas(cols*(w+pad)-pad,Math.ceil(scenes.length/cols)*(h+pad)-pad)
    const c=overview.getContext('2d')
    c.fillStyle='#0c2325';c.fillRect(0,0,overview.width,overview.height)

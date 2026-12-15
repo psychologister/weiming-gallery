@@ -2,93 +2,109 @@
 const fs=require('node:fs'),path=require('node:path'),{createCanvas}=require('@napi-rs/canvas')
 const paint=require('../paint.cjs'),route=require('../../walk/route.js')
 const {smooth,ground,step,surface:Y,clamp}=route
-const {islandPavilion,flatBridge}=require('./lakeside.cjs')
+const {northCourt,islandPavilion,flatBridge}=require('./lakeside.cjs')
 const dir=path.resolve(__dirname,'../../walk/lake')
 fs.mkdirSync(dir,{recursive:true})
 const fields='sky air far mist mid dark ink bark leaf fresh lime tip lake water glint sun shade rock stone white flower bounce'.split(' ')
 const colors=Object.fromEntries(Object.entries(paint.palettes).map(([name,value])=>[name,Object.fromEntries(value.split(' ').map((hex,i)=>[fields[i],'#'+hex]))]))
 // Warm, backlit ginkgo leaves stay legible against the cool stone at the west gate.
 colors.ginkgo=Object.fromEntries('414775 ffac76 b47870 975454 773945 452942 191931 603344 b86121 f4b025 ffda52 fff5b5 172353 355990 dc9863 ffb35b 72506a 373657 cb8866 fff7d2 e75a28 7f6972'.split(' ').map((v,i)=>[fields[i],'#'+v]))
-const blend=(a,b,t)=>Object.fromEntries(fields.map(k=>[k,route.mix(colors[a][k],colors[b][k],t)]))
-colors.honey={...blend('gold','apricot',.38),sky:'#879ea9',air:'#ffcb83',mist:'#b17d59',mid:'#6c633e',leaf:'#96a347',fresh:'#dea639',tip:'#fff1a3'}
-colors.claret={...blend('maple','gold',.4),sky:'#736b92',air:'#ffbf80',mist:'#c27968',leaf:'#ae6238',fresh:'#f8a537'}
-// Retain the green reflection in the pond, with a last strip of apricot sky.
-colors.pool={...colors.jade,sky:'#606981',air:'#ffce94',mist:'#859a77',far:'#64776c',sun:'#ffdc98'}
-colors.hazel={...blend('honey','jade',.36),air:'#ffe0a1',mist:'#afa464',mid:'#506639',dark:'#1c4134',leaf:'#589443',fresh:'#a1be4f'}
-colors.grove={...blend('jade','shadow',.38),air:'#d7e293',mid:'#315945',leaf:'#3c8147',fresh:'#8ab94c'}
-colors.meadow={...colors.hazel,sky:'#5faba3',air:'#f5f6b4',mid:'#457744',leaf:'#6c9b38',fresh:'#b7d753',tip:'#fffac5'}
-colors.lilac={...blend('jade','apricot',.43),sky:'#679c92',air:'#ffe3b3',mist:'#91a878',mid:'#3d764d',leaf:'#57864d',fresh:'#9cc157',flower:'#dbb4fa'}
-colors.pineyard={...colors.hazel,sky:'#888ab4',air:'#ffcf86',mist:'#c9a16c',dark:'#173d36',leaf:'#597f39',fresh:'#afba4e',sun:'#ffe992'}
-colors.bluegreen={...blend('blue','jade',.65),sky:'#517484',air:'#ffe49b',leaf:'#32734a',fresh:'#7fb557',ink:'#081f2b'}
-colors.evening={...blend('apricot','maple',.36),sky:'#8180a0',air:'#ffbc83',leaf:'#92912f',fresh:'#f3bc56',sun:'#ffdd83'}
 const scale=1.25
 const manifest={colors,scale,planes:[]}
 const {abs,floor,max,min,round,sin,cos}=Math
 const write=(name,cv)=>fs.writeFileSync(path.join(dir,name+'.webp'),cv.toBuffer('image/webp',94))
 function plane(name,speed,y,height,seed,render,extension=false){
- const gate=extension==='gate',approach=extension===true,gardens=extension==='walk'
- // Far shore and hills extend behind the entire starting court. The first lake
- // tree is allowed to grow to the LEFT of zero, canopy and reflection included.
- const bleed=({hills:512,shore:1320,wood:584})[name]||0
- const offset=approach?route.start*speed:gate?Math.floor((route.length-1670)*speed/8)*8:
-   gardens?Math.floor((5*step+120)*speed/8)*8:-bleed
- const reach=name==='front'?6*step:['shore','hills','wood','islets'].includes(name)?6*step:route.length
- const width=Math.ceil(((approach?392:reach*speed+1280)-offset)/8)*8
- const meta={name,speed,y,height,width,offset,parts:[]}
+ const west=extension==='gate',east=extension===true
+ const offset=east?route.start*speed:west?Math.floor((route.length-1670)*speed/8)*8:0
+ const width=Math.ceil(((east?256:route.length*speed+1280)-offset)/8)*8
+ const overlap=({hills:512,shore:544,wood:360})[name]||0
+ const meta={name,speed,y,height,width:width+overlap,offset:offset-overlap,parts:[]}
  manifest.planes.push(meta)
  const selected=!process.argv[2]||process.argv.slice(2).includes(name)
  const time=Date.now()
  let cv
- if(selected)cv=paint.plane(width,height,scale,seed,g=>{
+ if(selected)cv=paint.plane(width+overlap,height,scale,seed,g=>{
    const {C,tint}=g
-   C.translate(bleed,-y)
-   const localOffset=offset+bleed
+   C.translate(overlap,-y)
    function at(x,brush=0){
-     const pos=(x+localOffset-640)/speed,P=route.palette(pos,colors)
+     const pos=(x+offset-640)/speed,P=route.palette(pos,colors)
      const key=pos<3590?'jade':pos<9120?'blue':pos<11450?'plum':'amber'
      // In the shaded stretches, bounced light comes through the opening in the crowns.
-     const nearest=pos<11500?clamp(round(pos/step)*step,route.start,route.length):
-       route.scenes.reduce((a,b)=>abs(pos-b.x+640)<abs(pos-a)?b.x-640:a,5*step)
-     const source=640-localOffset+speed*nearest+(pos<3000?178:pos<7120?-225:170)
+     const source=640-offset+speed*clamp(round(pos/step)*step,extension?route.start:0,route.length)+(pos<3000?178:pos<7120?-225:170)
      tint(P,key,brush,source)
      return P
    }
-   render({...g,at,width:width-bleed,left:-bleed,speed,here:n=>n*step*speed+640-(approach?0:localOffset),end:-offset})
+   render({...g,at,width,speed,here:n=>n*step*speed+640-(west?offset:0),end:-offset})
+   // Continue the far bank past the promenade. Draw the extra trees after
+   // the lake so that all existing silhouettes keep their original seed.
+   if(name==='shore'||name==='hills'){
+     const {R,rect,leafMass,poly,willow,mix}=g
+     C.save();C.translate(-overlap,0)
+     if(name==='hills'){
+       for(let j=0;j<3;j++)for(let x=0;x<overlap;x+=4){
+         const a=x-overlap,P=at(a)
+         const y=Y-94+19*j+16*sin(.008*a+j)+18*cos(.017*a+j*4)+6*sin(.049*a+j)+R(-4,4)
+         rect(mix(P.far,P.mist,j*.26),x,y,5,Y-y,.86)
+       }
+     }else{
+       for(let x=0;x<overlap;x+=22){
+         const P=at(x-overlap)
+         rect(P.dark,x,Y-21,24,21)
+         leafMass(x,Y-101,86,R(61,102),mix(P.far,P.mist,.43),P.fresh,.86)
+         leafMass(x,Y-42,57,R(42,79),mix(P.dark,P.mid,.52),P.leaf,.97)
+       }
+       for(let a of [-274,-186,-100,-21]){
+          const P=at(a)
+          willow(overlap+a,Y-2,82,R(117,178),mix(P.mid,P.dark,.64),mix(P.fresh,P.lime,.4))
+       }
+     }
+     C.restore()
+   }
  })
  // A 4 px bleed beyond each logical edge keeps bilinear sampling within the same painting.
+ if(overlap){
+   const file=name+'West'
+   meta.parts.push([0,overlap,file])
+   if(selected){
+     const westEdge=createCanvas((overlap+8)*scale,height*scale)
+     westEdge.getContext('2d').drawImage(cv,4*scale,0)
+     write(file,westEdge)
+   }
+ }
  for(let x=0,i=0;x<width;x+=1536,i++){
    const w=min(width-x,1536),file=name+i
-   meta.parts.push([x,w,file])
+   meta.parts.push([x+overlap,w,file])
    if(!selected)continue
    const part=createCanvas((w+8)*scale,height*scale),c=part.getContext('2d')
-   c.drawImage(cv,(4-x)*scale,0);write(file,part)
+   c.drawImage(cv,(4-x-overlap)*scale,0);write(file,part)
  }
  if(selected)console.log(name,width,height,Date.now()-time)
 }
-plane('hills',.22,0,Y,4107,({width,left,at,R,dab,poly,one})=>{
+plane('hills',.22,0,Y,4107,({width,at,R,dab,poly,one})=>{
  for(let i=0;i<120;i++){
    let x=R(-120,width+90),y=R(32,199),w=R(38,238),P=at(x)
    for(let j=0;j<6;j++)dab(x+R(-42,42),y+R(-9,9),w*R(.5,1),R(.42,4.5),-.024,one([P.air,P.tip,P.white]),R(.04,.15))
  }
  for(let n=0;n<3;n++){
    let last=0
-   for(let x=left-10;x<=width+10;x+=5){
+   for(let x=-10;x<=width+10;x+=5){
      let y=Y-94+19*n+16*sin(.008*x+n)+18*cos(.017*x+n*4)+6*sin(.049*x+n)+R(-5,5)
      const P=at(x),col=route.mix(P.far,P.mist,n*.26)
      poly(col,[x-6,last,x,y,x,Y,x-6,Y],.8);last=y
    }
  }
 })
-plane('shore',.60,0,Y,3196,({C,width,left,at,here,R,u,one,speed,leafMass,mix,tree,loc,glow,willow,rect,clump,dab,poly,line,oval})=>{
+plane('shore',.60,0,Y,3196,({C,width,at,here,R,u,one,speed,leafMass,mix,tree,loc,glow,willow,rect,clump,dab,poly,line,oval})=>{
  // West shore looks southeast. The tower leaves the frame before the bend,
  // then lies behind the walker for the rest of the journey.
  const things=[
    ['tower',here(0)+98,.947,1,1],
+   ['northCourt',here(2)-249,.998],
    ['hall',here(4)-345,.88,1,1],
    ['islandPavilion',here(5)+275,.892]
  ]
  const shade=x=>max(...[1,3].map(i=>1-smooth(375,784,abs(x-here(i)))))
- for(let j=0;j<2;j++)for(let x=left-36;x<width+70;x+=R(37,67)){
+ for(let j=0;j<2;j++)for(let x=-36;x<width+70;x+=R(37,67)){
    let P=at(x),b=shade(x),high=j?R(32,65):R(60,102)
    let cy=Y-high-20*sin(x*.013)-b*R(42,131)
    if(b>.32){
@@ -98,22 +114,24 @@ plane('shore',.60,0,Y,3196,({C,width,left,at,here,R,u,one,speed,leafMass,mix,tre
    }
    leafMass(x,cy,R(52,103),R(32,69),mix(P.mist,P.mid,R(.02,.52)),P.far,.96)
  }
- for(let x=left-41;x<width+90;x+=36){
+ for(let x=-41;x<width+90;x+=36){
    let P=at(x)
    leafMass(x,Y-29,82,R(53,79),mix(P.mid,P.mist,u()),P.leaf,.85)
  }
  for(let [part,x,sc,v,k] of things){
    let P=at(x)
    if(part==='tower')glow(x,Y-169,210,249,P.air,.39)
-   if(part==='islandPavilion')islandPavilion(C,x,Y-14,sc)
+   if(part==='northCourt')northCourt(C,x,Y-13,sc)
+   else if(part==='islandPavilion')islandPavilion(C,x,Y-14,sc)
    else loc(part,x,Y-(part==='tower'?21:15),sc,v,k,.99)
+   if(part==='northCourt'){glow(x+69,225,166,81,P.air,.15);glow(x-140,270,142,87,P.far,.16)}
    if(part==='tower'){glow(x,Y-147,129,161,P.far,.21);glow(x,Y-44,151,76,P.mist,.34)}
  }
- for(let x=left-16;x<width+55;x+=R(19,41)){
+ for(let x=-16;x<width+55;x+=R(19,41)){
    let P=at(x),b=shade(x),h=R(42,91)*(1+.74*b)
    for(let [kind,tx] of things){
-     const foot={tower:.58,islandPavilion:.27,hall:.45}[kind]
-     h*=foot+(1-foot)*smooth(65,151,abs(x-tx))
+     const foot={tower:.58,islandPavilion:.27,northCourt:.41,hall:.45}[kind]
+     h*=foot+(1-foot)*smooth(65,kind==='northCourt'?181:151,abs(x-tx))
    }
    leafMass(x,Y-h*.47,R(34,78),h*.67,mix(P.mid,P.dark,R(.23,.93)),mix(P.leaf,P.fresh,u()),1.06)
  }
@@ -124,7 +142,7 @@ plane('shore',.60,0,Y,3196,({C,width,left,at,here,R,u,one,speed,leafMass,mix,tre
      willow(x,Y-2,R(61,95),R(99,164),mix(P.mid,P.dark,.64),mix(P.fresh,P.lime,.4))
    }
  }
- for(let x=left-10;x<width+20;x+=6){
+ for(let x=-10;x<width+20;x+=6){
    let P=at(x)
    rect(P.dark,x,Y-10,7,10)
    clump(x,Y-9,R(5,20),R(3,10),mix(P.dark,P.bark,u()),.24)
@@ -328,7 +346,7 @@ plane('path',1,396,324,4337,({width,at,R,p,u,one,clump,dab,glow,mix,oval,line,po
  at(10320);bench(10320,ground(10320)-27,1.11)
  // Underfoot, scattered leaves give way to a carpet of gold.
  for(let j=0;j<905;j++){
-   const x=R(route.length-1350,width+11),q=at(x),y=ground(x)+R(-31,73),k=smooth(route.length-1410,route.length,x)
+   const x=R(11290,width+11),q=at(x),y=ground(x)+R(-31,73),k=smooth(11500,12950,x)
    if(u()>k)continue
    const r=R(1,9)*(.64+.42*k)
    dab(x+1,y+1,r,.34*r,.13,q.ink,.43)
@@ -352,14 +370,13 @@ plane('front',1.2,536,184,116,({width,at,here,R,u,p,dab,mix,oval,pond,meadow,ban
    at(x);if(p(.5))pond(x,R(599,697),R(.65,.94))
    else meadow(x,747,164,119,.56,1)
  }
- for(let x=8770;x<width-227;x+=R(31,84)){
+ for(let x=8770;x<width+130;x+=R(31,84)){
    let P=at(x),y=754-38*smooth(8830,9630,x)+9*sin(.008*x)
    clump(x,y,143,63,mix(P.ink,P.dark,u()))
    meadow(x,y+17,R(76,144),R(67,120),R(.11,.7),p(.24)?1:p(.3)?2:0)
  }
 })
 require('./approach.cjs')((...a)=>plane(...a,true))
-require('./gardens.cjs')(plane)
 require('./golden-gate.cjs')(plane)
 fs.writeFileSync(path.join(dir,'planes.js'),'window.LakeData='+JSON.stringify(manifest)+';\n')
 // Data URIs keep the photo canvas exportable when opened from file:// in Chromium.
