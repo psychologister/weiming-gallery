@@ -20,8 +20,8 @@ function advance(g,secs,velocity=0,inspect=()=>{}){
  }
 }
 assert.equal(new Set(N.names).size,5)
-assert.equal(R.scenes.length,16)
-assert.deepEqual(R.scenes.slice(7).map(s=>s.id),['Y66','Y00','Y54','Y57','Y61','J01','R01','H01','S01'])
+assert.equal(R.scenes.length,12)
+assert.deepEqual(R.scenes.slice(7).map(s=>s.id),['Y66','J01','R01','H01','S01'])
 assert.equal(R.scenes.at(-1).x-640,R.length)
 assert.equal(R.scenes.at(-2).pose,6)
 assert(R.scenes.every((p,i)=>i===0||p.x>R.scenes[i-1].x+640))
@@ -48,6 +48,7 @@ for(const page of R.scenes){
     g.pet=Math.min(g.t/.65,1)
  })
  assert(q.ready,page.id+' unreachable')
+ if(page.pose===9)assert.equal(q.dir,-1,'cat should look towards the butterfly')
  if(page.pose===0){
     assert.equal(q.x-g.x,95);assert(q.pose.rub>.99)
  }else assert.equal(q.pose.rub,0)
@@ -79,4 +80,4 @@ for(const page of R.scenes){
  q.interactions=2
  assert(N.willing(N.make(7050,N.snapshot(g.cats)).find(q=>q.coat===1)))
 }
-console.log('16 scenes / 5 cats · movement, boundaries, waiting, contact, ripples and memory OK')
+console.log('12 scenes / 5 cats · movement, boundaries, waiting, contact, ripples and memory OK')

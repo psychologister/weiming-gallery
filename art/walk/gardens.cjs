@@ -1,7 +1,7 @@
 'use strict'
 // Yan Nan Garden, north shore residences and the museum. The ground line
 // remains the same through these scenes. Trees mask the turns on each route.
-const {villa54,hall56,gate57}=require('./yannan-neighbors.cjs')
+const {hall56}=require('./yannan-neighbors.cjs')
 const {ground,step,stops,smooth}=require('../../walk/route.js')
 const {historyMuseum}=require('./history.cjs')
 const {yannanHome}=require('./yannan.cjs')
@@ -60,8 +60,8 @@ function shade(g,cx,y,from,to){
  }
 }
 
-const {villa61,jingYuan}=require('./courtyard-elevations.cjs')
-const spots=['Y66','Y00','Y54','Y57','Y61','J01','R01','H01']
+const {jingYuan}=require('./courtyard-elevations.cjs')
+const spots=['Y66','J01','R01','H01']
 const distance=(x,K)=>min(...spots.map(id=>abs(x-K(id))))
 
 // All paths that lead to a door share the building plane and meet the same
@@ -85,7 +85,7 @@ function walk(g,points,shade='#c6af89',width=28){
    edges[0].push([x+dx,y-dy]);edges[1].push([x-dx,y+dy])
  }
  const rim=edges[0].concat(edges[1].reverse()).flat()
- poly(mix(shade,P.ink,.58),rim.map((x,i)=>x+3*(i%2)))
+ poly(mix(shade,P.ink,.31),rim.map((x,i)=>x+1.6*(i%2)))
  poly(shade,rim)
  C.save();C.clip()
  for(let j=0;j<strip.length;j++){
@@ -108,7 +108,7 @@ function bloom(g,x,y,w,h,pal,n=72){
    oval('#ffdd70',a,b,1.3*z,1.1*z)
  }
 }
-const rose=['#a53845','#e55447','#ff8870','#ffd3a8'],white=['#ffc99d','#fff3d9','#fffdd6'],violet=['#ad83c4','#d9c1ff','#9980b7','#eed8ff']
+const white=['#ffc99d','#fff3d9','#fffdd6'],violet=['#ad83c4','#d9c1ff','#9980b7','#eed8ff']
 function arbor(g,x,y,w,h){
  const {R,line,rect,leafMass,dab,at,mix,glow,one}=g,P=at(x)
  for(let i=0;i<4;i++){
@@ -140,7 +140,16 @@ function pine(g,x,y,h,lean){
  line(pale,4,[x+6,y,x+22,y-h*.26,x-31,y-h*.56,tip+6,y-h],.81)
  for(let i=0;i<9;i++){
    const d=i%2?-1:1,f=.47+.062*i,b=y-h*f,a=x-10+lean*f*f,xx=a+d*(1.36-f)*R(112,212)
-   line(ink,10-(i*.6),[a,b+18,a+d*68,b+42,xx,b-29])
+   line(ink,8.4-(i*.61),[a,b+16,a+d*61,b+19,xx,b-29])
+   for(let k=1;k<4;k++){
+     let x=a+(xx-a)*k*.18,y=b+17-k*k*1.2
+     line(ink,2.4,[x,y,x+d*13,y-14,x+29*d,y-31])
+     for(let q=0;q<6;q++){
+       const u=x+d*(5+q*8),v=y-26+4*sin(q*3.3+k*1.4)
+       dab(u,v,22+7*cos(k+q),11+3*sin(k*q),-.17*d,q%3?P.dark:ink,.93)
+       dab(u,v-8,14,4,-.15*d,mix(P.dark,P.leaf,.32),.85)
+     }
+   }
    for(let j=0;j<5;j++){
      const z=xx+R(-63,61),v=b+R(-47,-14)
      line(ink,4,[xx,b-25,z,v])
@@ -181,202 +190,158 @@ function far(g,K){
     if(d>280)tree(x,393,R(13,25),high*1.22+74,R(-68,85),false,true)
     leafMass(x,361,98,R(58,104),mix(P.mid,P.dark,.37),P.fresh,.84)
  }
- // The northern houses are glimpsed through the trees across the shared green.
- const green=K('Y00')
- for(let i=-1;i<2;i++){
-   let x=green+i*249+86,P=at(x)
-   rect(mix(P.mist,'#b4926c',.47),x-94,266,186,108)
-   g.poly(mix('#705146',P.mist,.41),[x-109,267,x-72,238,x+74,238,x+106,267])
-   for(let k=-2;k<=2;k++){
-     rect('#635b4f',x+31*k-7,275,14,22)
-     rect('#b89068',x+31*k-5,277,10,17)
-   }
-   for(let j=0;j<8;j++){
-     let a=x+R(-139,133)
-     if(j<3)tree(a,364,R(8,16),R(197,326),R(-75,78),false,true)
-     leafMass(a,349,R(43,73),R(41,73),P.mid,P.fresh,.85)
+ // Lift the canopy above the common lawn, keeping the tiled roofs against
+ // a single light opening. Only foliage ever crosses a threshold in parallax.
+ const c=K('Y66')
+ for(const [dx,h,lean] of [[-447,417,31],[-365,334,-92],[-102,335,49],[27,401,-52],[366,339,72],[435,388,54]]){
+   const x=c+dx,P=at(x)
+   tree(x,361,R(12,24),h,lean,false,false)
+   for(let j=0;j<9;j++){
+     const u=x+lean+R(-108,106),z=371-h+R(0,153)
+     leafMass(u,z,R(46,126),R(33,96),mix(P.mid,P.dark,.2),mix(P.fresh,P.tip,.12),.96)
    }
  }
- glow(green,227,508,193,'#ffe6a2',.34)
- for(let j=0;j<60;j++){
-   let x=K('Y57')+R(-505,499),P=at(x)
-   leafMass(x,288,R(38,71),R(65,105),mix(P.mid,P.dark,.33),P.leaf,.9)
+ for(let j=0;j<34;j++){
+   const x=c+R(-561,527),P=at(x)
+   leafMass(x,293,R(32,115),R(54,112),mix(P.mid,P.dark,.10),P.fresh,.85)
  }
+ glow(c+75,183,357,224,'#ffefbb',.64)
 }
 
-
-// All buildings stand on a single bank at .78. The long lane runs along it
-// without a layer break. Each side path ends *under* the doorstep geometry.
+// A single wide garden. No.66 sits well behind the curving footpath.
+// A neighbouring grey-tile wing is visible across the green on the left.
+// https://www.chinawriter.com.cn/n1/2024/0109/c404063-40155185.html
+// https://news.pku.edu.cn/info/7921/2826461.htm
 function estate(g,K){
- const {C,R,p,u,at,rect,grad,meadow,bench,tree,leafMass,glow,clump,poly,line,dab,mix,one}=g
- const ice=K('Y66'),green=K('Y00'),vine=K('Y54'),pineGate=K('Y57'),reed=K('Y61'),quad=K('J01')
- const west=ice-845,east=quad+764
- const home=ice+116,study=vine+181,court=pineGate+53,villa=reed-68
- // A low, continuous turf bank. Re-use the same cast shadow when a path
- // turns, instead of painting a bright rectangle around each individual house.
- for(let x=west;x<east;x+=22){
-   const P=at(x)
-   const lush=smooth(600,30,abs(x-green))
-   const gold=smooth(430,55,abs(x-quad))
-   rect(grad(344,535,mix(P.mid,P.leaf,.6),mix(P.leaf,P.fresh,.68),mix(P.fresh,'#efd570',.26+gold*.35),P.leaf,P.dark),x,347,24,196)
-   for(let i=0;i<28;i++){
-     dab(x+R(-14,20),R(351,535),R(3,31),R(.4,2.1),-.035,one([P.sun,P.ink,P.leaf,P.tip]),R(.06,.35))
-   }
+ const {C,R,p,u,at,rect,grad,meadow,bench,tree,leafMass,glow,clump,poly,line,dab,mix,one,local,oval}=g
+ const c=K('Y66'),quad=K('J01'),west=c-1070,east=quad+766
+ const house=c+178,wing=c-201,turn=(c+quad)*.5
+ for(let x=west;x<east;x+=19){
+   const P=at(x),sun=smooth(587,38,abs(x-c)),gold=smooth(506,55,abs(x-quad))
+   rect(grad(325,540,mix(P.dark,P.mid,.64),mix(P.leaf,P.fresh,.39+sun*.27),
+       mix(P.fresh,'#ffdf79',.16+gold*.5+sun*.13),P.leaf,P.dark),x,330,21,213)
+   for(let i=0;i<36;i++)dab(x+R(-12,19),R(343,536),R(3,26),R(.35,1.78),-.035,one([P.sun,P.dark,P.leaf,P.tip]),R(.06,.32))
  }
- for(const id of ['Y66','Y00','Y54','Y57','Y61','J01']){
-    const x=K(id)
-    glow(x,414,454,107,'#fff49b',id==='Y00'?.44:.21)
- }
- // The perimeter road. Every fork lands within this curve.
- walk(g,[[west,435],[ice-365,429],[ice+45,484],[ice+405,457],[green-417,430],
-  [green-24,474],[green+386,439],[vine-275,449],[vine+40,482],[vine+482,453],
-  [pineGate-290,482],[court,494],[pineGate+396,478],[reed-298,446],
-  [reed+18,487],[reed+474,449],[quad-170,480],[quad+414,488],[east,462]],'#cbb891',30)
- walk(g,[[home,401,36],[home,431,36],[ice-35,465,41],[ice+46,485,46],[ice-26,544,63]],'#d4bf9b')
- walk(g,[[green+307,344,12],[green+195,378,18],[green-76,405,24],[green-158,446,26],[green,475,39],[green+146,534,52]],'#e4ce9b')
- walk(g,[[study,393,28],[vine+205,429,31],[vine+38,478,42],[vine-132,541,56]],'#cec09c')
- walk(g,[[court,432,84],[court,496,94],[court-18,541,101]],'#bdac91')
- walk(g,[[villa-29,374,17],[villa-51,409,24],[reed+92,452,27],[reed+42,488,36],[reed-118,539,43]],'#d2cc9e')
+ glow(c-51,416,455,99,'#ffe87b',.42)
+ glow(quad,414,454,107,'#fff49b',.21)
+ // The warm path turns in the open, not inside a hedge. A branch from the
+ // left wing runs out of sight under the rock wall and meets it at grass level.
+ walk(g,[[west,464,19],[c-571,453,22],[c-401,410,19],[c-175,390,14],[c-34,417,15],[c+315,432,15],
+  [c+482,402,17],[turn,454,23],[quad-170,480],[quad+414,488],[east,462]],'#c1b38e',28)
+ walk(g,[[wing-34,332,12],[wing-28,368,14],[wing+26,390,14]],'#ccb997')
+ walk(g,[[house,348,35],[house+2,377,33],[c+135,394,30],[c-13,413,33],[c-70,441,38],
+   [c-25,470,45],[c+128,503,58],[c+155,559,87]],'#dacaab')
  walk(g,[[quad+83,361,32],[quad+83,423,42],[quad+83,544,71]],'#cca982')
- for(let x=west+23;x<east-145;x+=R(82,159)){
-   const P=at(x),v=R(366,516),dx=R(129,364)
-   poly(P.ink,[x,v,x+24,v-2,x+dx,v+22,x+dx-95,v+27],.125)
-   for(let j=0;j<61;j++)dab(x+R(-15,112),v+R(-13,21),R(2,24),R(.5,4),-.06,one([P.tip,P.ink,P.leaf,P.dark]),R(.08,.23))
+
+ for(let x=west+20;x<east-58;x+=R(49,112)){
+   const P=at(x),y=R(365,510),w=R(79,201)
+   poly(P.ink,[x-15,y,x+21,y-2,x+w,y+22,x+w-65,y+21],.115)
+   for(let j=0;j<44;j++)dab(x+R(-28,97),y+R(-9,20),R(3,37),R(.65,3.4),.11,one([P.dark,P.tip,P.ink]),R(.08,.22))
  }
- for(let x=west+30;x<east-34;x+=R(30,54)){
+ for(let x=west;x<east;x+=R(24,51)){
     const P=at(x)
-    if(abs(x-green-302)>52&&abs(x-quad-80)>55)leafMass(x,349,R(27,62),R(7,28),mix(P.dark,P.leaf,.42),P.fresh,.94)
+    if(abs(x-quad-80)>63&&abs(x-wing)>175)
+       leafMass(x,345,R(37,68),R(16,36),mix(P.mid,P.dark,.61),P.fresh,.89)
  }
- // No.66. Roses spill over the short boundary and a small lilac hangs
- // over the red windows, leaving a shaft of light across the doorstep.
- at(home);yannanHome(C,home,416,579)
- glow(home+10,355,103,95,'#ffb06e',.26)
- wall(g,ice-634,444,368);wall(g,ice+339,443,280)
- bush(g,ice-278,429,186,95)
- bloom(g,ice-290,413,147,96,violet,165)
- for(let d of [-1,1]){
-   bush(g,ice+d*417,461,155,62)
-   bloom(g,ice+d*429,454,153,72,rose,115)
+ // Lower courtyard, ribbons of window light behind the shade of the pines.
+ for(const [dx,h,a] of [[-376,324,19],[-313,267,-12],[-68,305,-42],[361,362,33]]){
+   const x=c+dx
+   at(x);local(x*.31,350*.25,.69,.75,()=>pine(g,x,350,h,a))
  }
- // The meadow has its own light and one spreading tree. Distinct, empty
- // space between the dark crown and hedge is the principal landmark here.
- let P=at(green)
- tree(green-296,433,68,407,116,true,false)
- for(let i=0;i<28;i++){
-    const a=R(-499,0),b=65+abs(a+242)*.26
-    leafMass(green+a,R(b-48,b+49),R(59,125),R(44,77),mix(P.dark,'#193729',.4),P.fresh,.99)
+ at(wing);hall56(C,wing,351,303)
+ glow(wing+22,294,246,78,'#b9d9a0',.28)
+ glow(wing-56,317,222,56,'#203c32',.52)
+ for(const d of [-1,1])for(let j=0;j<5;j++){
+   const x=wing-29+d*(59+j*37),P=at(x)
+   leafMass(x,346,R(26,55),R(9,23),P.dark,mix(P.leaf,P.fresh,.44),.96)
  }
- bush(g,green-382,450,123,51);at(green-221);bench(green-204,466,1.08)
- for(let i=0;i<470;i++){
-    const x=green+R(-428,459),h=R(0,42),b=R(372,409)
-    if(abs(x-green+58+(b-405)*7)<104)continue
-    line(P.leaf,.8,[x,b,x+7,b-h],.8)
-    dab(x+7,b-h,R(.9,3.6),R(.6,2.4),-.05,one([P.sun,P.tip,'#fff6ca']),.87)
+ // The old locust tree separates the two rooflines without splitting the view.
+ const locust=c-61
+ const P=at(locust)
+ tree(locust,372,25,386,-71,false,false)
+ for(let i=0;i<21;i++){
+   const x=locust+R(-148,115),y=R(16,127)+.0018*(x-locust)**2
+   leafMass(x,y,R(41,105),R(29,68),mix(P.dark,P.mid,.33),mix(P.leaf,P.fresh,.86),.94)
  }
- // Wisteria, then the low red-windowed house opposite the pine enclosure.
- // The villas sit behind a low strip of creeping foliage. A contact
- // shadow belongs to the same plane as the wall, including on the return trip.
- function roots(x,y,w,open){
-   const P=at(x)
-   dab(x,y,w+18,10,0,P.ink,.33)
-   dab(x-17,y-3,w+24,7,0,P.dark,.53)
-   poly(P.ink,[x-w,y-6,x+w,y-7,x+w-55,y+6,x-w-9,y+13],.19)
-   for(let i=-w;i<w;i+=3){
-     if(Math.abs(i-open)<34)continue
-     const h=5+5*Math.sin(i*.068)+7*Math.cos(i*.041)+8*Math.abs(Math.sin(i*.36))
-     dab(x+i,y-h/2,7,Math.max(2,h*.77),.2,P.dark,.76)
-     dab(x+i,y-h,5,3,-.25,Math.sin(i)>0?P.leaf:P.fresh,.68)
-     if(Math.sin(i*.43)>.93)dab(x+i,y-h-1,2,2,0,P.tip,.8)
-   }
+ for(let j=0;j<9;j++)leafMass(locust+R(-42,40),353,R(14,45),R(7,18),P.dark,P.leaf,.85)
+ // Broken shadows cast across the pale stone beneath the locust.
+ const shadeInk=mix(P.dark,'#1c302d',.8)
+ for(let j=0;j<19;j++){
+    let x=c+R(-413,-50),b=R(371,502),d=R(16,139)
+    dab(x,b,d, R(1.5,7),.12,shadeInk,R(.07,.19))
+    for(let i=0;i<12;i++)dab(x+R(-49,60),b+R(-4,10),R(3,12),R(.9,3),.14,one([shadeInk,P.tip]),R(.09,.31))
  }
- at(study);villa54(C,study,412,388);glow(study+38,342,99,91,'#ffb762',.24)
- roots(study+4,411,182,0)
- at(vine-292);arbor(g,vine-292,432,408,224)
- for(let dx of [-432,-292,-117,355]){
-    bush(g,vine+dx,443,91,57)
-    bloom(g,vine+dx,442,63,63,violet,39)
+ at(house)
+ oval(P.ink,house+31,370,168,9,0,.42)
+ yannanHome(C,house,376,429)
+ glow(house-8,318,78,58,'#ffb865',.24)
+ // Short arc of round stepping stones from the parasol to the main path.
+ for(let j=0;j<7;j++){
+   const a=c+26+5*j+1.4*j*j,b=374+3.42*j,v=9+j*.86
+   oval('#544e42',a,b+2,v,3+j*.31,0,.83)
+   oval(j%2?'#c4b395':'#ded3b4',a,b,v,2.6+j*.28)
+   dab(a-2,b-1,v*.73,1,-.02,'#fff3bc',.65)
  }
- const porch=vine+576
- at(porch);hall56(C,porch,397,334)
- // The garden is entered through the old tiled door. Pine trunks, openings
- // in the perforated brick wall, stairs and road all pan at identical speed.
- for(const [dx,h,lean] of [[-256,365,33],[197,428,-42],[314,326,-38]]){
-   pine(g,court+dx,385,h,lean)
+ // The old wall follows the edge of the clearing. It never crosses the lawn.
+ for(const d of [-1,1]){
+    const x=c+d*395
+    at(x);local(x,404,.73,.66,()=>wall(g,d<0?-424:0,0,424))
+    for(let j=0;j<7;j++)bush(g,x+d*(16+j*32),413,62,R(22,54),.7)
  }
- at(court);gate57(C,court,443,665)
- for(let i=0;i<4;i++){
-   rect('#695d52',court-80-4*i,441+6*i,160+8*i,7)
-   rect('#c4b69d',court-80-4*i,441+6*i,160+8*i,4)
+ // A vine canopy peeks in from the left. Keep the lawn and both roofs legible.
+ const arch=c-374
+ at(arch);local(arch*.53,412*.53,.47,.47,()=>arbor(g,arch,412,284,193))
+ bush(g,arch-38,431,73,39,.62)
+ at(c-256);bench(c-259,449,.68)
+ oval('#263929',c-258,448,89,5,0,.26)
+ for(const [dx,y,w,h] of [[-520,462,145,62],[-376,480,73,41],[-141,358,50,22],[337,395,56,36],[381,450,96,54],[570,447,115,75]]){
+    bush(g,c+dx,y,w,h,.59)
  }
- for(let d of [-1,1]){
-   wall(g,court+(d<0?-586:330),441,256)
-   for(let i=0;i<6;i++){
-     bush(g,court+d*(111+i*68),455,50,R(19,49),.63)
-     bloom(g,court+d*(113+i*65),448,49,R(21,44),violet,27)
-   }
+ // A strip of sunlight skims over the meadow between the winding paths.
+ for(let j=0;j<420;j++){
+   const x=c+R(-147,257),y=R(388,487),P=at(x)
+   if(y<427||x<c+39+(y-427)*1.14)continue
+   dab(x,y,R(1.7,6),R(.5,2.1),R(-.7,.05),one([P.tip,P.fresh,P.leaf,P.sun]),.6)
  }
- // A westward turn into a thin bamboo aisle and the 61 courtyard.
- at(villa);villa61(C,villa,393,391)
- roots(villa,385,181,-29)
- glow(villa-45,323,128,79,'#ffe6a2',.31)
- thicket(g,reed-410,434,441,1);thicket(g,reed+381,433,490,-1)
- for(let d of [-1,1])for(let j=0;j<7;j++){
-   const x=reed+d*(189+j*45)
-   bush(g,x,427+R(-16,14),64,R(35,87),.73)
-   if(j%2)bloom(g,x,435,42,48,white,30)
+ // The shared strip of shade ends in the bamboo before Jingyuan.
+ for(const [dx,dy,h] of [[-823,420,470],[-681,436,428],[584,421,461],[802,410,377],[946,429,468],[1120,405,382]]){
+    const x=c+dx,P=at(x)
+    tree(x,dy,R(23,47),h,R(-83,95),true,true)
+    bush(g,x,dy+29,R(99,149),R(36,93))
  }
- // At Jingyuan the lawn opens out, leaving room for a kite in the sky.
+ for(let dx of [656,782,948])thicket(g,c+dx,437,R(289,388),dx>820?-1:1)
  at(quad);jingYuan(C,quad+83,377,691)
  for(let d of [-1,1]){
    for(let j=0;j<9;j++)bush(g,quad+83+d*(65+j*42),385,43,R(16,33))
    bush(g,quad+d*402,462,116,33)
  }
  glow(quad-108,401,321,79,'#ffd079',.31)
- // Keep the same lane visible through the turn between consecutive gardens.
- for(let [a,b] of [[ice,green],[green,vine],[vine,pineGate],[pineGate,reed],[reed,quad]]){
-    const x=(a+b)*.5
-    for(let d of [-1,1]){
-       let P=at(x)
-       tree(x+d*104,420,29,440,d*89,true,false)
-       for(let j=0;j<8;j++)leafMass(x+d*105+R(-98,117),R(13,160),R(72,131),R(46,94),P.dark,P.leaf,.98)
-       bush(g,x+d*69,454,114,71)
-    }
- }
 }
 
-
 function midstory(g,K){
- const {C,here,at,R,p,u,meadow,leafMass,tree,glow,mix,bankStone,pond,rect,grad,one,line,dab}=g
- const ice=K('Y66'),green=K('Y00'),vine=K('Y54'),pineGate=K('Y57'),reed=K('Y61'),quad=K('J01')
- for(const [cx,w,b,j] of [[ice-310,136,506,0],[ice+379,181,498,0],[green+328,141,506,1],[vine-320,177,497,2],
-    [vine+359,109,510,2],[pineGate-318,168,508,2],[pineGate+314,153,506,2],[reed-351,118,513,3],
-    [reed+311,115,506,3],[quad-335,186,509,1],[quad+402,143,506,1]]){
-    let P=at(cx)
-    for(let k=0;k<6;k++)bankStone(cx+R(-w,w),b,R(24,64),R(9,31),.67)
-    bush(g,cx,b+6,w,R(35,74),.77)
-    bloom(g,cx,b,w,48,[rose,white,violet,white][j],74)
+ const {R,at,tree,leafMass,bankStone,mix,glow}=g
+ const c=K('Y66'),quad=K('J01')
+ for(const [x,w,b,n] of [[c-419,136,503,9],[c-237,102,518,13],[c+374,113,504,15],
+    [c+534,126,503,11],[quad-335,186,509,65],[quad+402,143,506,64]]){
+    at(x)
+    for(let k=0;k<6;k++)bankStone(x+R(-w,w),b,R(24,64),R(9,28),.67)
+    bush(g,x,b+6,w,n>38?R(38,71):R(26,47),.73)
+    bloom(g,x,b,w,n>38?48:32,white,n)
  }
- // Vertical elements pass between the camera and several courts.
- for(let i=0;i<6;i++){
-    const x=[ice,green,vine,pineGate,reed,quad][i]+(i%2?556:-542)
-    let P=at(x)
-    tree(x,517,R(32,50),545,R(-60,80),true,false)
-    for(let j=0;j<11;j++)leafMass(x+R(-111,105),R(4,117),R(45,121),R(33,88),P.dark,mix(P.fresh,P.leaf,.7),.97)
-    bush(g,x,515,145,68,.5)
+ for(const [x,h,lean] of [[c-442,523,49],[c+478,572,-36],[c+933,551,53],[quad+573,535,-60]]){
+   const P=at(x)
+   tree(x,496,39,h,lean,true,false)
+   for(let j=0;j<15;j++){
+     const a=x+lean+R(-154,139)
+     leafMass(a,R(21,103)+.0009*(a-x)**2-(x===c+478?86:0),R(65,158),R(44,82),P.dark,mix(P.leaf,P.fresh,.67),.99)
+   }
+   bush(g,x,505,103,51,.45)
  }
- // Wisteria above the nearer path, in counterpoint to the more distant arbor.
- const P=at(vine)
- for(let j=0;j<55;j++){
-    const x=vine-380+R(-243,214),y=63+.001*(x-vine+370)**2+R(-13,40)
-    const l=R(42,118)
-    line(P.dark,1.6,[x,y-108,x+7,y+l])
-    for(let a=0;a<l;a+=2.1)dab(x+R(-11,11)*(1-a/l)+4*cos(a*.04),y+a,R(2,6),R(2,5),-.61,one(violet),R(.44,.97))
- }
- for(let d of [-1,1])thicket(g,reed+d*493,502,591,-d)
+ glow(c+75,448,271,101,'#fff499',.16)
 }
 function trunks(g,K){
  const {C,here,width,R,p,u,mix,dab,tree,meadow,at,leafMass,bankStone,glow,rect,one,line,clump,cascade}=g
- const gaps=[['Y66',485],['Y00',529],['Y54',496],['Y57',511],['Y61',422],['J01',537],['R01',465],['H01',548]]
+ const gaps=[['Y66',520],['J01',537],['R01',465],['H01',548]]
  const clearings=gaps.map(([id,w])=>[K(id),w])
  const world=x=>x-here(0)+640,base=x=>ground(world(x))-35
  const start=here(6)-1481,finish=K('S01')-608
@@ -385,7 +350,9 @@ function trunks(g,K){
    const shadow=smooth(-50,225,dist)*smooth(start,start+387,x)
    if(dist>25)rect(P.dark,x,z-shadow*86,20,shadow*86+7)
    if(shadow>.31&&p(.53))bankStone(x,z+9,R(34,73),R(29,72)*shadow,.76)
-   meadow(x,z+8,R(26,57),R(38,103)*shadow+R(6,19),u(),p(.57)?1:2)
+   const part=max(.004,smooth(29,90,abs(x-K('Y66')-151)))
+     const w=R(26,57),h=R(38,103)*shadow+R(6,19),light=u(),kind=p(.57)?1:2
+     g.local(x*(1-part),(z+8)*(1-part),part,part,()=>meadow(x,z+8,w,h,light,kind))
  }
  for(let x=start+129;x<finish;x+=R(135,184)){
    const dist=min(...clearings.map(([b,w])=>abs(b-x)-w))
@@ -401,11 +368,10 @@ function trunks(g,K){
  for(let [i,[center,w]] of clearings.entries()){
    const id=gaps[i][0]
    for(let d of [-1,1]){
-     if((id==='Y00'&&d===1)||(id==='Y61')||(id==='Y54'&&d===-1))continue
      const x=center+d*(w+59),P=at(x),z=base(x)
      tree(x,z,R(46,66),632,d*(i%2?68:-45),true,false)
      for(let k=0;k<21;k++){
-       const a=x+R(-194,192),h=R(-36,id==='J01'?29:81)
+       const a=x+R(-194,192),h=R(-36,id==='J01'?29:id==='Y66'?46:81)
        const color=mix(P.ink,P.dark,R(.16,.87))
        leafMass(a,h,R(72,123),R(53,94),color,mix(P.leaf,P.fresh,R(.14,.73)),.96)
      }

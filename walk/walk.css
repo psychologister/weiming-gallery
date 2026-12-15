@@ -144,5 +144,5 @@ footer button{border-radius:26px;font-size:14px;padding:10px 17px;border:1px sol
 /* Keep sixteen stops inside the compact album and the touch HUD. */
 #trail{gap:6px}
 @media(orientation:landscape) and (min-height:541px){#journal{width:min(954px,93vw,113dvh)}#memories{margin:12px 0;gap:8px}dialog section{padding:clamp(13px,2dvh,22px)}footer{margin-top:10px}}
-@media(max-height:430px) and (orientation:landscape){#memories{grid-template-columns:repeat(8,minmax(0,1fr))}#memories button{aspect-ratio:1.58}#memories em,#memories b{font-size:10px;letter-spacing:0;padding:3px}}
+@media(max-height:430px) and (orientation:landscape){#memories{grid-template-columns:repeat(6,minmax(0,1fr))}#memories button{aspect-ratio:1.58}#memories em,#memories b{font-size:10px;letter-spacing:0;padding:3px}}
 @media(orientation:portrait){#trail{gap:4px}#trail b{width:4px;height:4px}#trail b.on{width:15px}#memories button{max-height:max(45px,calc(11dvh - 25px))}}

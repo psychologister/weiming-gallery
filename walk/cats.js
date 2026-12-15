@@ -7,10 +7,10 @@ const names=['丑橘','仙草','山花','吹雪','扭蛋机']
 const residents=[
  // coat, lower and upper boundaries, first place, favourite resting spots
  [4,-2070,-368,-1360,[-2010,-1730,-1410,-928,-512]],
- [3,19490,27030,20740,[19640,20250,20740,21300,21920,22530,23260,24118,24790,25300,26025,26600,26900]],
+ [3,14870,22710,15820,[15020,15570,15820,16380,17600,18210,18940,19798,20470,20980,21705,22280,22580]],
  [0,-308,3530,772,[-159,235,820,1226,1914,2940,3250]],
  [2,3590,5940,5185,[4040,4582,5080,5460]],
- [1,5960,19430,7368,[6480,7335,7792,8520,9610,10084,10800,11554,12200,12800,13411,14020,14702,15161,15824,16366,16900,17460,18122,18850,19220]]
+ [1,5960,14810,7368,[6480,7335,7792,8520,9610,10084,10800,11554,12200,12800,13411,14020,14660]]
 ]
 const approach=(a,b,d)=>a+clamp(b-a,-d,d)
 const rng=q=>((q.seed=Math.imul(q.seed,1664525)+1013904223>>>0)/4294967296)
@@ -149,7 +149,8 @@ function steer(q,g,dt){
  if(q.x===q.goal&&q.move<.16){
     if(q.state==='walk')enter(q,t,q.next,q.pause)
     if(k&&t>k.delay&&abs(q.x-k.goal)<1){
-       q.dir=[1,5,6,7,8,9,10,13].includes(k.pose)?1:-k.side
+       // The butterfly lands on the player's wrist. Turn back to follow it.
+       q.dir=[1,5,6,7,8,10,13].includes(k.pose)?1:-k.side
        q.ready=true
     }
  }
@@ -177,7 +178,10 @@ function tick(g,dt){
    adjust('stretch',q.state==='stretch',2.28);adjust('lick',q.state==='wash',2.73)
    adjust('rub',stroke&&g.pet>.53,4.02)
    q.pet=approach(q.pet,stroke?g.pet:0,dt*4.14)
-   q.gaze=approach(q.gaze,hold&&[1,4,5,6,7,8,9,10,13].includes(k.pose)?-.44:hold&&[11,12].includes(k.pose)?.34:near&&!fish&&gap<236?-.2:.041*sin(t*2.2),dt*2.36)
+   const followsWing=hold&&k.pose===9
+   const wingTime=t-g.settled
+   const wingTarget=-.21-.31*smooth(.26,1.36,wingTime)+.13*smooth(2.02,2.45,wingTime)+.032*sin(wingTime*6)
+   q.gaze=approach(q.gaze,followsWing?wingTarget:hold&&[1,4,5,6,7,8,10,13].includes(k.pose)?-.44:hold&&[11,12].includes(k.pose)?.34:near&&!fish&&gap<236?-.2:.041*sin(t*2.2),dt*2.36)
    q.hop=k&&(k.pose===4||k.pose===11)&&g.settled>=0?sin(PI*smooth(.89,1.89,t-g.settled)):0
    if(q.hop>.02)p.run=max(p.run,q.hop)
  }

@@ -22,7 +22,7 @@ for(const offline of [false,true]){
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f211e">
-<title>燕园十六景 · 陪猫走到天黑</title>
+<title>燕园十二景 · 陪猫走到天黑</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;--paper:#fff4d9;--gold:#f5d99b;--muted:#b1c5b8;--line:#c8e1b328;--serif:"Songti SC","Noto Serif CJK SC","SimSun",serif}
 body{min-height:100vh;min-height:100svh;margin:0;padding:0 4.4vw;color:var(--paper);background:radial-gradient(ellipse at 42% 24%,#254335 0%,#10221e 62%,#0c1a19 100%);font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
@@ -68,7 +68,7 @@ body.zoom #prev{left:15px}body.zoom #next{right:15px}
 @media(max-height:530px) and (orientation:landscape){main{width:min(100%,max(420px,calc((100svh - 112px)*1.77778)))}header{height:48px}h1{font-size:18px}h1 svg{height:24px}.info{min-height:64px}#place{display:none}.title{display:flex}#prev{left:7px}#next{right:7px}}
 </style>
 </head><body>
-<header><h1>${brand}燕园十六景</h1><nav>
+<header><h1>${brand}燕园十二景</h1><nav>
 <button id="browse">${grid}全部场景</button><a href="walk/play.html">进入游戏${play}</a>
 </nav></header>
 <main>
