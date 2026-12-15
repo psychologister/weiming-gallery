@@ -30,13 +30,13 @@
 
 这是一条为横向散步编排的画轴。湖边到燕南园、经静园折回北岸、再向西南门走的路程和转向都压缩在树荫里。楼与楼的距离、朝向和季节按画面调整，不能据此导航。
 
-## 燕南园的几处院落
+## 从西北坡进园，经静园回北岸
 
-燕南园只留一个拍照点。走进树荫后，先看见灰瓦廊屋，转过花墙才看到后方的山墙和另一座小院。沿途岔路与竹丛根据[燕南园保护记录](https://zwb.pku.edu.cn/zwdt/xwdt/50120zwb377207.htm)中的绿地和园路设计。
+按[随规划师走访的顺序](https://paper.people.com.cn/rmrbhwb/html/2024-04/25/content_26054455.htm)与[院落位置图](https://img1.bjd.com.cn/2025/08/05/212d558b636c9c4e0de2d3912a08f69955bbb88a.png)，画轴从西北的 66 号院沿中央绿地北侧向东，再沿东侧小路向南到 57 号，向西转入 61 号竹径。真实转弯通过树干遮挡、石墙转折与支路表达。北排院落只画远影。
 
-54 号和 56 号的窗格、瓦顶与藤蔓参考[北京日报的燕南园历史建筑图册](https://news.bjd.com.cn/2025/08/05/11260532.shtml)。57 号三松堂的院门、石狮与镂空砖墙参考[北大基建工程部的修缮实拍](https://jjgcb.pku.edu.cn/gcdt/1059jjgcb67406.htm)。几座建筑在画轴上错开远近，位置按取景需要调整。
+[北大校园组图](https://news.pku.edu.cn/info/7921/2820631.htm)里，藤架、砖墙、花带与林下的环形灯构成了这一段的视觉线索。[北大总务部的保护记录](https://zwb.pku.edu.cn/zwdt/xwdt/50120zwb377207.htm)提到中央绿地、露出骨料的洋灰路和 54 号的藤萝。校内建筑取材于[燕南园历史建筑图册](https://news.bjd.com.cn/2025/08/05/11260532.shtml)、[三松堂修缮实拍](https://jjgcb.pku.edu.cn/gcdt/1059jjgcb67406.htm)、[66 号院照片](https://newsen.pku.edu.cn/Uploads/Bden/Picture/2024/05/09/u663c383e1fc22.png)和[侯仁之故居资料](https://xinwen.bjd.com.cn/content/s625631ffe4b0a555c6b5316b.html)。
 
-[北大 66 号院照片](https://newsen.pku.edu.cn/Uploads/Bden/Picture/2024/05/09/u663c383e1fc22.png)和[院子的全景](https://www.chinawriter.com.cn/n1/2024/0109/c404063-40155185.html)提供了三拱廊、窗框与院内花木的参照。院子里有一架为这段互动加的小风车，和仙草一起停下时，风会把它吹转。
+北返途中取景于[静园草坪](https://zys.pku.edu.cn/web_zys/htmlsub/h32.html)，院落参考[静园六院实景](https://cmlr.pku.edu.cn/images/2025-02/4115c4ddb8ff4330b6d67cc0c4bf8add.jpg)。纸鸢、风车、蝶群与灯光是游戏情节。园中的春花和秋叶共同出现在同一个傍晚，门距、光线、时间都经过艺术调整。
 
 ## 北岸的小红楼与校史馆
 

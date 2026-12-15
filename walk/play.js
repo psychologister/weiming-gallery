@@ -40,7 +40,7 @@ const closest=()=>{
 }
 const here=()=>abs(g.x-target(closest()))<322?closest():-1
 const size=()=>arr.filter(Boolean).length
-const storage='lake-garden-v6'+(R.west?'-west':'')
+const storage='lake-yannan-v7'+(R.west?'-west':'')
 function save(){
  const record={x:g.x,furthest:g.furthest,memories:arr,cats:N.snapshot(g.cats),night:g.night,home:g.home}
  try{localStorage.setItem(storage,JSON.stringify(record))}catch{}
@@ -48,9 +48,10 @@ function save(){
 function begin(keep){
  let stored
  if(keep)try{stored=JSON.parse(localStorage.getItem(storage));if(!stored||!Number.isFinite(stored.x)||!Array.isArray(stored.memories))stored=null}catch{}
- let x=clamp(stored?.x??target(0),start+154,length+1080)
- g={x,t:0,camera:clamp(x-570,start,length),furthest:max(x,stored?.furthest??x),progress:0,night:stored?.night||0,
-   dir:1,move:0,v:0,look:0,phase:.195*TAU,pet:0,cats:N.make(x,stored?.cats),partner:null,event:{at:-100,id:-1,x},splashes:[],
+ const chosen=keep?scenes.findIndex(s=>s.id===new URLSearchParams(location.search).get('from')):-1
+ let x=clamp(chosen>=0?target(chosen):stored?.x??target(0),start+154,length+1080)
+ g={x,t:0,camera:clamp(x-570,start,length),furthest:chosen>=0?x:max(x,stored?.furthest??x),progress:0,night:chosen>=0?.83*smooth(length-1180,length+568,x):stored?.night||0,
+   dir:1,move:0,v:0,look:0,phase:.195*TAU,pet:0,cats:N.make(x,chosen>=0?[]:stored?.cats),partner:null,event:{at:-100,id:-1,x},splashes:[],
    kneel:-1,align:null,home:!!stored?.home,finale:0,collected:false};
  arr=scenes.map((_,i)=>stored?.memories[i]?.startsWith('data:image/jpeg')?stored.memories[i]:null)
  shown=-1;lastHaze=-100;holding=false;snap=-1;automatic=false;aim=null;duration=0;wordsUntil=0;keys.clear();pointer.clear()
@@ -192,15 +193,15 @@ function walk(dt){
    const q=g.partner,a=g.event,elapsed=g.t-g.kneel
    if(q.ready&&g.settled<0&&elapsed>.53)respond()
    const age=g.settled<0?-1:g.t-g.settled
-   const timed=[1,4,7].includes(a.pose)
+   const timed=[1,4,7,9,10,13].includes(a.pose)
    const down=timed?age:elapsed
    if(holding&&!automatic&&a.pose<=0&&age>1.34&&age<1.75+a.extra){
       a.extra=min(a.extra+dt,6.4)
       if(a.extra>1&&age>2.6)audio.cue('rumble')
    }
-   const hold=([5,6,7,8].includes(a.pose)?2.48:a.pose===4?1.95:a.pose===2?2.35:1.84)+a.extra
+   const hold=([5,6,7,8,9,10,11,12,13].includes(a.pose)?2.48:a.pose===4?1.95:a.pose===2?2.35:1.84)+a.extra
    g.pet=smooth(0,.64,down)*(1-smooth(hold,hold+.73,age))
-   if(!g.collected&&age>(a.pose===4?1.43:a.pose===5?1.93:a.pose===6||a.pose===8?1.38:a.pose===7?1.2:1.04)){
+   if(!g.collected&&age>(a.pose>=9?1.44:a.pose===4?1.43:a.pose===5?1.93:a.pose===6||a.pose===8?1.38:a.pose===7?1.2:1.04)){
       g.collected=true
       if(a.id>=0)snap=a.id
       else words(a.pose===2?'山花伏低了身子，耳朵跟着水纹转。':a.pose===3?
@@ -219,7 +220,7 @@ function walk(dt){
  if(abs(g.camera-destination)<.02)g.camera=destination
  const dusk=.83*smooth(length-1180,length+568,g.furthest)
  g.night=approach(g.night,g.home?1:dusk,dt*.205)
- if(g.finale&&g.t>g.finale){g.finale=0;words('十一次停步，五位朋友。天黑了。',3.1);save();openBook()}
+ if(g.finale&&g.t>g.finale){g.finale=0;words('十六次停步，五位朋友。天黑了。',3.1);save();openBook()}
  g.splashes=g.splashes.filter(r=>g.t-r.t<2.21)
  audio.step(g.progress,g.move,landing)
  if(duration>3.1){save();duration=0}
@@ -253,7 +254,7 @@ function page(which){
    view.querySelector('p').textContent=scenes[which].note
    guide.hidden=false;guide.textContent='返回手记';guide.onclick=()=>page(-1);return
  }
- $('#bookTitle').textContent=size()===total?(R.west?'从二教到西门，天黑了':'从二教到西南门，天黑了'):'沿途的十一个瞬间'
+ $('#bookTitle').textContent=size()===total?(R.west?'从二教到西门，天黑了':'从二教到西南门，天黑了'):'沿途的十六个瞬间'
  shelf.replaceChildren()
  for(let i=0;i<total;i++){
    const b=document.createElement('button'),item=scenes[i]
@@ -269,7 +270,7 @@ function page(which){
    }
    b.classList.toggle('here',closest()===i);shelf.append(b)
  }
- $('#tips').textContent=(size()===total?'十一张照片都收好了。点开照片，看看这五位朋友。这是一份跨越不同年份的燕园回忆。':(touch?'按住左右箭头行走，点猫咪互动。':'按住 ← → 或 A / D 行走，Shift 加速，E 与猫互动，空格自动漫步。')+'在十一处风景与猫停留，留下一张照片。点未收集的格子，沿路走到那里。')+(touch?' 点相机保存画面。':' P 拍照，H 隐藏界面，M 打开手记。')
+ $('#tips').textContent=(size()===total?'十六张照片都收好了。点开照片，看看这五位朋友。这是一份跨越不同年份的燕园回忆。':(touch?'按住左右箭头行走，点猫咪互动。':'按住 ← → 或 A / D 行走，Shift 加速，E 与猫互动，空格自动漫步。')+'在十六处风景与猫停留，留下一张照片。点未收集的格子，沿路走到那里。')+(touch?' 点相机保存画面。':' P 拍照，H 隐藏界面，M 打开手记。')
  guide.hidden=size()===total;guide.textContent='前往下一处';guide.onclick=()=>{book.close();go(nextStop())}
  const restart=$('#restart')
  restart.textContent='重新散步'

@@ -173,6 +173,8 @@
     c.restore()
   }
   function person(c,x,y,dir,phase,move,pet,t,scene=-1){
+    // Eyes, wrist and torso follow the height of each new interaction.
+    if(scene>=9)scene=({9:4,10:1,11:2,12:3,13:7})[scene]
     c.save();c.translate(x,y);c.scale(dir,1)
     const m=move*(1-pet), look=[1,4,5,6,7,8].includes(scene)
     const p=look?0:pet*(scene===2?.87:1)

@@ -240,7 +240,7 @@ function renderer(canvas){
    leaves()
  }
  function lotus(){
-   const cx=661+(9*step-cam)*.90
+   const cx=661+(LakeRoute.stops.H01-cam)*.90
    if(cx<-535||cx>1815)return
    // Clip to the rock rim, then mirror the visible glass, steps and willow trees.
    c.save();c.beginPath()
@@ -255,7 +255,7 @@ function renderer(canvas){
    c.restore()
  }
  function summerMotes(g,age){
-   const cx=640-(cam-9*step)*.88
+   const cx=640-(cam-LakeRoute.stops.H01)*.88
    if(cx<-350||cx>1630)return
    const play=g.event.pose===6&&age>0?smooth(0,1.21,age)*(1-smooth(2.12,4.21,age)):0
    for(let j=0;j<3;j++){
@@ -274,7 +274,7 @@ function renderer(canvas){
    }
  }
  function windmill(g,age){
-   const base=835+(LakeRoute.gardenX-cam)*.78
+   const base=756+(LakeRoute.stops.Y66-cam)*.78
    if(base<-361||base>1689)return
    const x=base-119,y=356
    const gust=age<0?0:smooth(.09,3.52,age)
@@ -341,7 +341,7 @@ function renderer(canvas){
  function leaves(){
    if(cam<9030)return
    for(let i=0;i<85;i++){
-     const a=dust[55+i],x=(i<39?9780+a[0]*5420:end-5900+a[0]*7200)-cam
+     const a=dust[55+i],x=(i<39?9780+a[0]*3160:end-5900+a[0]*7200)-cam
      if(x<-144||x>1427)continue
      const y=(a[1]*640+t*(24+31*a[2]))%640-44
      c.save();c.translate(x+54*sin(t*.94+i),y);c.rotate(.71*sin(t*1.28+i)+i)
@@ -353,6 +353,92 @@ function renderer(canvas){
      c.restore()
    }
  }
+ // Place effects by their host layer. A butterfly may briefly leave the
+ // meadow to alight on the player's sleeve, then returns to its own flight.
+ const anchor=(id,speed=.78)=>640+(LakeRoute.stops[id]-cam)*speed
+ function gardenLife(g,a,age,px,py){
+   const local=(pose)=>a.pose===pose&&age>0?smooth(.1,1.38,age)*(1-smooth(2,3.6,age)):0
+   let x=anchor('Y00'),z=local(9)
+   if(x>-530&&x<1810){
+     for(let i=0;i<8;i++){
+       const f=1.35*t+2.39*i,k=i===0?z:0
+       let u=x+128+cos(f*.62)*292+37*sin(i*5),v=365+52*sin(f)+29*cos(f*.68+i)
+       u+=k*(px+56-u);v+=k*(py-107-v)
+       const col=i%3?'#ffec91':'#ffb436',sz=i===0?1.35:.73+.31*sin(i)
+       glow(u,v,27,24,'#ffef92',.24)
+       c.save();c.translate(u,v);c.rotate(.34*sin(f));c.scale(sz,sz)
+       const w=.17+.83*abs(sin(t*10+i))
+       for(let d of [-1,1]){
+         c.save();c.scale(w*d,1)
+         shape([0,0,3,-8,12,-10,11,-4,7,1,4,2],col)
+         shape([0,1,8,0,8,5,4,6,0,3],'#fff8d1')
+         c.restore()
+       }
+       oval(0,0,.8,4,'#693c27');c.restore()
+     }
+   }
+   x=anchor('Y54',.9);z=local(10)
+   if(x>-470&&x<2010){
+     for(let i=0;i<44;i++){
+       let f=(t*.19+dust[i][0])%1
+       let u=x-521+dust[i][1]*328+f*271+46*sin(6*f+i),v=134+f*375
+       if(i===0&&z>0){u+=(px+22-u)*z;v+=(py-159-v)*z}
+       c.save();c.translate(u,v);c.rotate(8*f+i)
+       const l=i===0?6:2+3*dust[i][3]
+       oval(0,0,l,l*(.19+.46*abs(sin(t*4+i))),i%2?'#f8d7fa':'#caa7f2',i?sin(PI*f):.94)
+       c.restore()
+     }
+   }
+   x=anchor('Y57');z=local(11)
+   if(x>-426&&x<1730&&a.pose===11&&age>=0&&age<4){
+     const k=smooth(.04,1.59,age)
+     const u=x+68+62*k,v=449+k*104-abs(sin(PI*k*3))*34*(1-k)
+     const b=1-smooth(2.7,3.9,age)
+     oval(u,451+k*104,11,2.3,'#302124',b*.41)
+     c.save();c.translate(u,v-7);c.rotate(k*10)
+     oval(0,0,9,6,'#65442a',b)
+     for(let i=-2;i<=2;i++)oval(i*3,-1+(i%2)*2,2,3,i%2?'#d8a560':'#ab6639',b)
+     c.restore()
+   }
+   x=anchor('Y61',.9);z=local(12)
+   if(x>-500&&x<1770){
+     for(let i=0;i<5;i++){
+       const dx=[-386,-248,144,294,458][i],u=x+dx,v=[474,482,488,474,483][i]
+       const heat=.33+.46*smooth(-470,112,640-u)+.06*sin(t*2+i)+.62*z
+       glow(u,v+12,79,48,'#ffe491',.33*heat)
+       fill('#142b29',u-2,v,4,27)
+       oval(u,v,12,12,'#102228')
+       glow(u,v,41,41,'#ffb950',.48*heat)
+       c.beginPath();c.arc(u,v,8.4,0,tau);c.strokeStyle='#ffe590';c.lineWidth=2.6;c.stroke()
+       glow(u,v,14,14,'#fff5ab',.67*heat)
+       glow(u+3,v+43,55,15,'#ffe175',.54*heat)
+     }
+     for(let i=0;i<40;i++){
+       const u=x+835*(dust[i][0]-.5)+18*sin(t+i)
+       const v=483-(125+z*98)*dust[i][1]+sin(t*1.33+i)*24
+       star(u,v,.73+dust[i][3]*1.04,.39+.35*sin(t*1.73+i)+z*.26)
+     }
+   }
+   x=anchor('J01');z=local(13)
+   if(x>-550&&x<1850){
+     const f=t*1.21
+     const u=x+101+58*cos(f*.6)+96*z,v=159+27*sin(f)-91*z
+     if(z>0){
+       c.save();c.beginPath();c.moveTo(px+45,py-127)
+       c.quadraticCurveTo(u-59,v+280,u,v);c.lineWidth=1.25;c.strokeStyle='rgba(255,251,219,'+z*.87+')';c.stroke();c.restore()
+     }
+     c.save();c.translate(u,v);c.rotate(.23+.23*sin(f))
+     shape([-38,-10,-3,-23,3,-16,37,-11,21,3,8,5,0,27,-9,6,-24,4],'#954032')
+     shape([0,-20,32,-10,4,1,-33,-10],'#ffd095')
+     shape([0,-19,12,-7,0,26,-8,-3],'#e86a3d')
+     for(let i=0;i<16;i++){
+       const a=-6-i*3+10*sin(t*3+i*.32)
+       oval(a,24+4*i,2.5,3.7,i%4===0?'#ffd588':'#bb4836')
+     }
+     c.restore()
+   }
+ }
+
  const frame=(g)=>{
    cam=g.camera;t=g.t;night=g.night;warm=true
    P=palette(cam,colors)
@@ -466,12 +552,13 @@ function renderer(canvas){
    }
    if(cam>10500){
       plane('arbours')
-      beams(705-(cam-step*6)*.42,(1-smooth(70,1180,abs(cam-step*6)))*.77*(1-night),-1)
-      beams(529-(cam-LakeRoute.gardenX)*.4,(1-smooth(83,980,abs(cam-LakeRoute.gardenX)))*.57*(1-night),1)
-      beams(486-(cam-step*9)*.32,(1-smooth(41,1090,abs(cam-step*9)))*.65*(1-night),1)
+      for(const [id,u,k,d] of [['Y66',522,.68,1],['Y00',857,.8,-1],['Y54',684,.43,1],['Y57',508,.48,1],['Y61',781,.66,-1],['J01',541,.43,1],['H01',486,.65,1]]){
+        let dx=cam-LakeRoute.stops[id]
+        if(abs(dx)<861)beams(u-dx*.37,k*(1-smooth(55,860,abs(dx)))*(1-night),d)
+      }
    }
    if(cam>end-3200)plane('avenue')
-   if(cam>18100)summerMotes(g,age)
+   if(cam>LakeRoute.stops.H01-1280)summerMotes(g,age)
    const tail=max(1-smooth(-775,-185,g.x),smooth(7760,8410,g.x)),side=cam<-280?1:2*smooth(9280,10180,cam)-1
    if(tail>.04){
      c=bank;c.setTransform(s,0,0,s,0,0);c.clearRect(0,0,1280,720)
@@ -493,6 +580,7 @@ function renderer(canvas){
      c.globalCompositeOperation='source-over'
      c=screen;c.drawImage(near,0,0,1280,720)
    }else visitors()
+   if(cam>11800&&cam<21500)gardenLife(g,a,age,px,py)
    if(active&&a.pose===7)paperFlight(px,py,age)
    if(active&&a.pose===4){
      const f=smooth(0,1.37,age),d=smooth(1.93,3.01,age)

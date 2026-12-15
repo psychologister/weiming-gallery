@@ -14,6 +14,13 @@ colors.honey={...blend('gold','apricot',.38),sky:'#879ea9',air:'#ffcb83',mist:'#
 colors.claret={...blend('maple','gold',.4),sky:'#736b92',air:'#ffbf80',mist:'#c27968',leaf:'#ae6238',fresh:'#f8a537'}
 // Retain the green reflection in the pond, with a last strip of apricot sky.
 colors.pool={...colors.jade,sky:'#606981',air:'#ffce94',mist:'#859a77',far:'#64776c',sun:'#ffdc98'}
+colors.hazel={...blend('honey','jade',.36),air:'#ffe0a1',mist:'#afa464',mid:'#506639',dark:'#1c4134',leaf:'#589443',fresh:'#a1be4f'}
+colors.grove={...blend('jade','shadow',.38),air:'#d7e293',mid:'#315945',leaf:'#3c8147',fresh:'#8ab94c'}
+colors.meadow={...colors.hazel,sky:'#5faba3',air:'#f5f6b4',mid:'#457744',leaf:'#6c9b38',fresh:'#b7d753',tip:'#fffac5'}
+colors.lilac={...blend('jade','apricot',.43),sky:'#679c92',air:'#ffe3b3',mist:'#91a878',mid:'#3d764d',leaf:'#57864d',fresh:'#9cc157',flower:'#dbb4fa'}
+colors.pineyard={...colors.hazel,sky:'#888ab4',air:'#ffcf86',mist:'#c9a16c',dark:'#173d36',leaf:'#597f39',fresh:'#afba4e',sun:'#ffe992'}
+colors.bluegreen={...blend('blue','jade',.65),sky:'#517484',air:'#ffe49b',leaf:'#32734a',fresh:'#7fb557',ink:'#081f2b'}
+colors.evening={...blend('apricot','maple',.36),sky:'#8180a0',air:'#ffbc83',leaf:'#92912f',fresh:'#f3bc56',sun:'#ffdd83'}
 const scale=1.25
 const manifest={colors,scale,planes:[]}
 const {abs,floor,max,min,round,sin,cos}=Math
@@ -40,7 +47,9 @@ function plane(name,speed,y,height,seed,render,extension=false){
      const pos=(x+localOffset-640)/speed,P=route.palette(pos,colors)
      const key=pos<3590?'jade':pos<9120?'blue':pos<11450?'plum':'amber'
      // In the shaded stretches, bounced light comes through the opening in the crowns.
-     const source=640-localOffset+speed*clamp(round(pos/step)*step,route.start,route.length)+(pos<3000?178:pos<7120?-225:170)
+     const nearest=pos<11500?clamp(round(pos/step)*step,route.start,route.length):
+       route.scenes.reduce((a,b)=>abs(pos-b.x+640)<abs(pos-a)?b.x-640:a,5*step)
+     const source=640-localOffset+speed*nearest+(pos<3000?178:pos<7120?-225:170)
      tint(P,key,brush,source)
      return P
    }
