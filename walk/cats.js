@@ -115,7 +115,7 @@ function hear(g,stop){
  const q=g.cats.find(c=>c.coat===stop.coat),center=stop.x-70
  if(abs(g.x-center)>760||q.invite||q.meeting===stop.id)return
  q.meeting=stop.id
- const perch=center+[264,237,204,289,188][q.coat]
+ const perch=clamp(center+(g.heading||1)*[264,237,204,289,188][q.coat],q.lo,q.hi)
  if(abs(q.x-perch)>197||q.state==='walk'&&abs(q.goal-center)>439)
     moveTo(q,g.t,perch,218,q.coat===2?'fish':'wait',10)
 }

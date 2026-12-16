@@ -1,4 +1,4 @@
-/* Local-space cutouts. Feet on y=0. A cycle travels 100 units (walker), 46 to 84 (cat). */
+/* Local-space cutouts. Feet on y=0. Cycle length follows walking pace. The cat travels 46 to 84 units per cycle. */
 ;(function () {
   'use strict'
   const {sin,cos,sqrt,hypot,atan2,PI}=Math, tau=PI*2, mix=(a,b,f)=>a+(b-a)*f
@@ -24,15 +24,17 @@
   const hair='#2c2c43', sun='#fff4b9', skin='#ffdbc5'
   const smooth=k=>k<=0?0:k>=1?1:k*k*(3-2*k)
   const at=(o,r,a)=>({x:o.x+r*cos(a), y:o.y+r*sin(a)})
-  // 62% support phase. The shoe first rolls over its heel, then pivots off the toe.
-  // The active contact is stationary in world space while the body travels 100 u/cycle.
-  function foot(phase,m,p,far){
-    const f=phase/tau-Math.floor(phase/tau), swing=(f-.62)/.38
-    const arc=smooth(swing)
-    const turn=-.155*(1-smooth(f/.096))+.64*smooth((f-.422)/.27)-.795*smooth((f-.686)/.26)
-    const a=turn*m+(far?.37:0)*p, pivot=a<0?-5:13
-    const lift=7.6*4*arc*(1-arc)*(1.24-.67*arc)
-    const x=mix(far?-13:7,26.5-100*(f-arc),m)+pivot*(1-cos(a))
+  // Contact starts on the heel. The planted sole moves back exactly as far
+  // as the body moves forward, until the trailing toe rolls off the path.
+  function foot(phase,m,p,far,stride){
+    const f=phase/tau-Math.floor(phase/tau), effort=stride/98
+    const swing=smooth((f-.596)/.404)
+    const heel=-.185*(1-smooth(f/.084))
+    const toe=.695*smooth((f-.451)/.204)-.88*smooth((f-.655)/.245)
+    const a=(heel+toe)*m*effort+(far?.37:0)*p
+    const pivot=f>.61&&p===0?13-18*smooth((f-.787)/.086):a<0?-5:13
+    const lift=4*swing*(1-swing)*(7.2-6.2*swing)*effort
+    const x=mix(far?-13:7,stride*(.258-f+swing),m)+pivot*(1-cos(a))
     const y=-lift*m-pivot*sin(a)
     return {x,y,a,ankle:{x:x+6*sin(a),y:y-6*cos(a)}}
   }
@@ -44,13 +46,19 @@
     path(c,far?'#6d6472':'#cd7558','M-5 -8L-2 -7L-3 -4L-5 -4Z')
     c.restore()
   }
-  function leg(c,hip,phase,m,p,far){
-    const f=foot(phase,m,p,far), ankle=f.ankle
-    const top={x:hip.x+2.05*m*cos(phase-.15),y:hip.y}
+  function leg(c,hip,phase,m,p,far,stride){
+    const f=foot(phase,m,p,far,stride), ankle=f.ankle
+    const top={x:hip.x+2.24*m*cos(phase-.19),y:hip.y}
     const dx=ankle.x-top.x, dy=ankle.y-top.y, len=hypot(dx,dy)
     // Soft knee extension prevents a snap when crossing the near-straight pose.
     const excess=36.44**2-len**2/4
-    const flex=sqrt(5+(excess+hypot(excess,25))*.5)/len
+    const natural=sqrt(5+(excess+hypot(excess,25))*.5)/len
+    // Ease through weight acceptance and toe-off. Let the loose trouser
+    // panels absorb a little stretch, keeping the foot planted through both.
+    const u=phase/tau%1
+    const load=smooth(u/.105)*(1-smooth((u-.105)/.235))
+    const swing=smooth((u-.36)/.398)-smooth((u-.721)/.243)
+    const flex=mix(natural,.037+.042*load+.221*swing,.59*m)
     const knee={x:top.x+dx*.5+dy*flex,y:top.y+dy*.5-dx*flex}
     const body=far?'#26334f':'#3a5070', crease=far?'#202944':'#2b3a5a'
     const sky=far?'#354666':'#5d7697', glint=far?'#65788b':'#99adaf'
@@ -104,7 +112,7 @@
   }
   function shirt(c,m,t,phase,p){
     const flutter=sin(3.4*t+.7)*1.1+.6*sin(t*5.6)+m*sin(2*phase-.9)*1.6
-    const hem=-18-7*m-2*p+flutter, base=6-3*m+flutter*.9
+    const hem=-18-4.2*m-2*p+flutter, base=6-3*m+flutter*.9
     path(c,'#e3a39b','M-5 -57L6 -54L7 -47L12 -39L-9 -39Z')
     path(c,skin,'M2 -54L6 -54L7 -47L12 -39L4 -43Z')
     // The loose back and the front panel of the shirt move independently.
@@ -125,10 +133,10 @@
   }
   function arm(c,h,far,m,swing,t,gesture,scene){
     // Elbow and wrist lag the shoulder by different amounts, even at rest.
-    const breath=.018*sin(t*2.55-.6), lag=m*cos(swing-.22)
-    let upper=PI/2+.17+breath+.32*m*cos(swing+.09)
-    let lower=PI/2-.16+breath+.31*lag-.095*m
-    let hand=lower+.09+.082*m*sin(swing-.39)+.035*sin(t*2.3)
+    const breath=.018*sin(t*2.55-.6), lag=m*cos(swing-.23)
+    let upper=PI/2+.17+breath+.294*m*cos(swing+.17)
+    let lower=PI/2-.16+breath+.39*lag-.068*m
+    let hand=lower+.09-.107*m*cos(swing-.53)+.035*sin(t*2.3)
     let len=26.8
     if(gesture>0&&(!far||![1,4,5,6].includes(scene))&&scene!==5&&scene!==6){
       // Reach above the cat first, then let the palm settle onto its forehead.
@@ -172,30 +180,33 @@
     path(c,light,'M-7 -4L7 -4L7 3L5 2L3 -2L-5 -2Z')
     c.restore()
   }
-  function person(c,x,y,dir,phase,move,pet,t,scene=-1){
+  function person(c,x,y,dir,phase,move,pet,t,scene=-1,stride=100){
     if(scene===12)scene=3 // A low greeting while the garden lamps come on.
     c.save();c.translate(x,y);c.scale(dir,1)
     const m=move*(1-pet), look=[1,4,5,6].includes(scene)
     const p=look?0:pet*(scene===2?.87:1)
     const breath=sin(t*2.55), sway=sin(t*1.27)
-    const load=cos(phase*2-.74)
-    const hip={x:mix(-2+.65*sway*(1-m)+.55*sin(2*phase)*m,-6,p),
-      y:mix(mix(-78.7,-76.75+1.74*load,m),-30,p)}
-    const tilt=mix(.012+.018*sway+.053*m+.016*sin(phase*2-.5)*m,.76,p)
-    const rise=.65*breath-.48*m*load
+    // Lower the pelvis through double support, rise over the planted foot.
+    // A longer stride needs slightly more clearance at heel strike.
+    const load=cos(2*phase-.45), reach=stride/98-1
+    const stepHeight=-77.31+1.33*load+.18*sin(4*phase+1.1)+2.82*reach*(1+cos(2*phase))
+    const hip={x:mix(-2+.65*sway*(1-m)+.37*sin(2*phase)*m,-6,p),
+      y:mix(mix(-78.7,stepHeight,m),-30,p)}
+    const tilt=mix(.012+.018*sway*(1-m*.72)+(.022+.10*reach)*m+.008*sin(phase*2-.5)*m,.76,p)
+    const rise=.65*breath-.39*m*load
     const pivot={x:hip.x+(38+rise)*sin(tilt),y:hip.y-(38+rise)*cos(tilt)}
-    const twist=1.8*m*cos(phase-.15)
-    arm(c,{x:pivot.x+4+twist,y:pivot.y-1},true,m,phase+PI,t,pet,scene)
-    leg(c,hip,phase+PI,m,p,true)
-    leg(c,hip,phase,m,p,false)
+    const twist=1.63*m*cos(phase-.14), swing=m*(1+.93*reach)
+    arm(c,{x:pivot.x+4+twist,y:pivot.y-1},true,swing,phase+PI,t,pet,scene)
+    leg(c,hip,phase+PI,m,p,true,stride)
+    leg(c,hip,phase,m,p,false,stride)
     c.save();c.translate(hip.x,hip.y);c.rotate(tilt);c.scale(1,1+rise/47)
     c.save();c.scale(.91,1);shirt(c,m,t,phase,p);c.restore()
     c.translate(3.5+.55*sin(t*2.3),-61.3+.28*sin(t*3.2))
-    c.rotate(-tilt*.55-.036+.019*sin(t*2.42)+.04*m*sin(phase*2-.8)+.08*p+
+    c.rotate(-tilt*.55-.036+.019*sin(t*2.42)+.012*m*sin(phase*2-.8)+.08*p+
       (look?(scene===4?-.19:-.42):scene===2?.18:0)*pet)
-    face(c,t,m,load)
+    face(c,t,m,mix(cos(phase*2-.74),load,m))
     c.restore()
-    arm(c,{x:pivot.x-3+5*p-twist,y:pivot.y+.7-.8*m*sin(phase)},false,m,phase,t,pet,scene)
+    arm(c,{x:pivot.x-3+5*p-twist,y:pivot.y+.7-.8*m*sin(phase)},false,swing,phase,t,pet,scene)
     c.restore()
   }
   // Cat rig. All poses share a pelvis, sternum, nape and four world-space paws.

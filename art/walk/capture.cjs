@@ -32,7 +32,7 @@ window.collectWalk = () => {
  return {ids,times,seconds:g.t}
 }
 `
-async function album(page){
+async function album(page,only){
    const cols=5,w=560,h=315,pad=5
    const overview=createCanvas(cols*(w+pad)-pad,Math.ceil(scenes.length/cols)*(h+pad)-pad)
    const c=overview.getContext('2d')
@@ -40,10 +40,11 @@ async function album(page){
    for(const dir of ['thumbs','images'])fs.mkdirSync(path.join(root,dir),{recursive:true})
    for(let i=0;i<scenes.length;i++){
      const id=scenes[i].id
-     const bytes=page?Buffer.from((await page.evaluate(i=>window.photos[i],i)).split(',')[1],'base64'):
+     const capture=page&&(!only||only===id)
+     const bytes=capture?Buffer.from((await page.evaluate(i=>window.photos[i],i)).split(',')[1],'base64'):
        fs.readFileSync(path.join(root,'images',id+'.jpg'))
      const im=await loadImage(bytes)
-     if(page){
+     if(capture){
        output('images/'+id+'.jpg',bytes)
        const thumb=createCanvas(480,270)
        thumb.getContext('2d').drawImage(im,0,0,480,270)
@@ -56,6 +57,8 @@ async function album(page){
 }
 async function run(){
  if(process.argv.includes('--album-only'))return album(null)
+ const only=process.argv.find(s=>s.startsWith('--only='))?.slice(7)
+ if(only!==undefined&&!scenes.some(s=>s.id===only))throw Error('Unknown scene: '+only)
  const {chromium}=require('playwright')
  const source=fs.readFileSync(path.join(root,'walk/play.html'),'utf8')
  const hook='lastFrame=performance.now();requestAnimationFrame(tick)'
@@ -70,7 +73,7 @@ async function run(){
    const result=await page.evaluate(()=>window.collectWalk())
    console.log(result)
    if(errors.length||result.ids.join()!==scenes.map(s=>s.id).join())throw Error(errors.join()||'Route mismatch')
-   await album(page)
+   await album(page,only)
  }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

@@ -23,8 +23,8 @@
    [-6480,'pine'],[-5660,'jade'],[-5060,'shadow'],[-4320,'aqua'],[-3590,'jade'],
    [-3000,'pine'],[-2160,'bluegreen'],[-1360,'pine'],[-910,'shadow'],[-230,'jade'],
    [0,'jade'],[870,'jade'],[1870,'shadow'],[2450,'shadow'],[3260,'pine'],[4130,'blue'],
-   [4840,'blue'],[5630,'lakeblue'],[6410,'blue'],[7060,'blue'],[7940,'blue'],
-   [8620,'clear'],[9290,'apricot'],[9870,'maple'],[10690,'plum'],[11040,'plum'],
+   [4840,'blue'],[5630,'lakeblue'],[6410,'blue'],[7090,'blue'],[7870,'inlet'],
+   [8640,'willow'],[9450,'russet'],[10130,'maple'],[10690,'plum'],[11040,'plum'],
    [11730,'maple'],[12410,'ginkgo'],[12960,'ginkgo']
  ]
  const palette=(x,table)=>{

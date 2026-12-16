@@ -8,3 +8,7 @@ Thumbs.db
 
 # Paint work files. The browser loads the embedded atlas in planes.js.
 walk/lake/*.webp
+
+# Windows desktop build products
+/windows/bin/
+/windows/obj/

@@ -4,37 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1c20">
-<title>未名湖 · 陪猫走到天黑</title>
+<title>燕园漫游</title>
 <link rel="stylesheet" href="walk.css">
 </head>
 <body>
-<main id="stage" aria-label="未名湖 · 陪猫走到天黑">
+<main id="stage" aria-label="燕园漫游">
  <canvas id="haze" width="96" height="54" aria-hidden="true"></canvas>
  <canvas id="lake" width="1600" height="900" role="img" aria-label="从二教沿未名湖走到西门，和燕园的五只猫相遇"></canvas>
  <div id="hud">
   <div id="where"><div><span id="timeIcon"></span><span id="place">花架初晴</span></div><div id="trail"></div></div>
   <nav>
-   <button id="album" data-i="book" title="相册与玩法 · M" aria-label="相册与玩法"><span id="count">0 / 10</span></button>
+   <button id="album" data-i="book" title="选景与手记 · M" aria-label="选景与手记"><span class="selector">选景</span><span id="count">0 / 10</span></button>
    <button id="photo" data-i="camera" title="保存无界面照片 · P" aria-label="拍照"></button>
    <button id="sound" data-i="audio" title="声音 · S" aria-label="切换声音" aria-pressed="true"></button>
    <button id="expand" data-i="expand" title="全屏 · F" aria-label="切换全屏"></button>
   </nav>
   <div id="move"><button id="left" data-i="left" aria-label="向左走"></button><button id="right" data-i="right" aria-label="向右走"></button></div>
-  <div id="call"><button id="pet"><i>E</i><span id="verb">蹲下等扭蛋机</span></button><span id="tip">按住 ← → 沿湖走</span></div>
-  <button id="auto" data-i="walk" aria-label="自动漫步" title="自动漫步 / 停下 · 空格" aria-pressed="false"><span>漫步</span></button>
+  <div id="call"><button id="pet"><i>E</i><span data-i="paw"></span><span id="verb">互动</span></button><span id="tip">按住 ← → 沿湖走</span></div>
+  <div id="stroll">
+   <button id="pace" title="切换步速 · V"><span class="speedMark" aria-hidden="true"><b></b><b></b><b></b></span><span id="paceLabel">正常</span></button>
+   <button id="auto" data-i="walk" aria-label="自动漫步" title="自动漫步 / 停下 · 空格" aria-pressed="false"><span>漫步</span><span id="heading" data-i="right" aria-hidden="true"></span></button>
+  </div>
   <span id="catName" aria-hidden="true"></span>
   <p id="words" role="status" aria-live="polite"></p>
  </div>
  <div id="flash"></div>
- <div id="load"><span data-i="paw"></span><p>未名湖 · 陪猫走到天黑</p><div><b></b></div></div>
+ <div id="dissolve" aria-hidden="true"></div>
+ <div id="load"><span data-i="paw"></span><p>燕园漫游</p><div><b></b></div></div>
 </main>
 <dialog id="journal" aria-labelledby="bookTitle">
  <section>
-  <div class="heading"><div><small id="tag">未名湖 · 散步手记</small><h1 id="bookTitle">沿途的十个瞬间</h1></div><button id="close" data-i="close" aria-label="继续游戏"></button></div>
+  <div class="heading">
+   <div><small id="tag">燕园漫游</small><h1 id="bookTitle">燕园十景</h1></div>
+   <div id="modes" role="group" aria-label="浏览方式">
+    <button id="destinations" aria-pressed="true">选景</button>
+    <button id="photos" aria-pressed="false">我的照片</button>
+   </div>
+   <button id="close" data-i="close" aria-label="关闭手记"></button>
+  </div>
   <div id="memories"></div>
-  <div id="preview" hidden><img alt=""><p></p></div>
-  <p class="how" id="tips">按住 ← → 或 A / D 行走，Shift 加速。靠近十处风景时按 E 或点猫咪，和它一起留下照片。按空格可自动漫步，P 拍照，H 隐藏界面。</p>
-  <footer><button id="restart">重新散步</button><button id="guide">前往下一处</button><button id="resume">继续散步</button></footer>
+  <div id="preview" hidden><img alt=""></div>
+  <p class="how" id="tips"></p>
+  <footer><button id="restart">重新散步</button><button id="guide">前往下一景</button><button id="resume">继续散步</button></footer>
  </section>
 </dialog>
 <script src="route.js"></script>

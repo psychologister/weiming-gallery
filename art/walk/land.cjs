@@ -10,6 +10,19 @@ const colors=Object.fromEntries(Object.entries(paint.palettes).map(([name,value]
 // Warm, backlit ginkgo leaves stay legible against the cool stone at the west gate.
 colors.ginkgo=Object.fromEntries('414775 ffac76 b47870 975454 773945 452942 191931 603344 b86121 f4b025 ffda52 fff5b5 172353 355990 dc9863 ffb35b 72506a 373657 cb8866 fff7d2 e75a28 7f6972'.split(' ').map((v,i)=>[fields[i],'#'+v]))
 colors.bluegreen={"sky":"#517484","air":"#ffe49b","far":"#98bfaf","mist":"#4c858c","mid":"#29616a","dark":"#194145","ink":"#081f2b","bark":"#3f4f5b","leaf":"#32734a","fresh":"#7fb557","lime":"#b7d655","tip":"#f9f7a7","lake":"#1f3e5a","water":"#307f8c","glint":"#7ec0ac","sun":"#e8d4a1","shade":"#777c81","rock":"#334856","stone":"#aab2ab","white":"#fffbd4","flower":"#f17d5d","bounce":"#2b7d7f"}
+// The open cove carries the cool canopy into the red leaves on the north bank.
+// Sky and water use the same stops as the trees, with separate paints for the
+// shaded stone path, new willow growth and the last warm edges of the leaves.
+const duskPaint={
+ inlet:  '35638b ffa47d 9fa8b7 5e7e99 2c536e 173550 0f243a 364557 317079 5c9995 c1bb81 ffd892 132d4e 225686 7dacc8 ffb774 56647c 27364a b19c8a fff5d3 f09054 468298',
+ willow: '4b7ba2 ffc58a eda082 aa7764 405a66 1b3b47 102638 433d3e 5d7b58 d78643 ffbb4d ffd985 173447 28557b b39779 ffa44b 5b5055 293545 cf9778 fff3c9 ff8549 568091',
+ russet: 'a87684 ffcea2 e99a78 c27262 8a5253 532f3e 262033 763735 bc5a30 ed702c ffab35 ffda92 243c52 5e4454 d77e56 ff9c51 90524b 522e3a d4826a fff4ca ff993b a9745d'
+}
+for(const [name,row] of Object.entries(duskPaint)){
+ const hex=row.split(' ')
+ if(hex.length!==fields.length)throw Error('Incomplete palette '+name)
+ colors[name]=Object.fromEntries(fields.map((k,i)=>[k,'#'+hex[i]]))
+}
 const scale=1.25
 const manifest={colors,scale,planes:[]}
 const {abs,floor,max,min,round,sin,cos}=Math
@@ -125,6 +138,18 @@ plane('shore',.60,0,Y,3196,({C,width,at,here,R,u,one,speed,leafMass,mix,tree,loc
    if(part==='northCourt')northCourt(C,x,Y-13,sc)
    else if(part==='islandPavilion')islandPavilion(C,x,Y-14,sc)
    else loc(part,x,Y-(part==='tower'?21:15),sc,v,k,.99)
+   // Light a few divided windows before planting the bank. The leaves can
+   // occlude the panes, and their reflections follow the distant shore.
+   if(part==='hall'){
+     for(const i of [3,5,6,7]){
+       const a=x+(20*i-82)*sc,b=Y-15-29*sc
+       glow(a,b+2,24,18,'#ff9444',.38)
+       for(const off of [-3,2]){
+         rect('#ffaa5a',a+off*sc,b,4*sc,12*sc,.82)
+         rect('#ffe299',a+off*sc,b+5*sc,4*sc,6*sc,.95)
+       }
+     }
+   }
    if(part==='northCourt'){glow(x+69,225,166,81,P.air,.15);glow(x-140,270,142,87,P.far,.16)}
    if(part==='tower'){glow(x,Y-147,129,161,P.far,.21);glow(x,Y-44,151,76,P.mist,.34)}
  }
@@ -202,7 +227,11 @@ plane('islets',.78,0,436,218,({C,at,here,tree,pond,loc,local,leafMass,meadow,wil
     }
  }
  // The island tree leans over the stone hull, leaving the bridge in open water.
- willow(last-28,401,110,256,P.dark,mix(P.fresh,P.lime,.29))
+ // The arching crown stays cool behind the willow's sunlit, copper tips.
+ const willowX=last-28
+ glow(willowX+94,217,125,165,'#ffb463',.24)
+ willow(willowX,401,110,256,P.dark,mix(P.fresh,P.lime,.29))
+ glow(willowX+74,165,109,91,'#ffd578',.27)
  const bow=last-222
  at(bow);glow(bow,390,157,44,P.air,.26)
  loc('boat',bow,412,1.18,2,-1)

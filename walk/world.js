@@ -339,6 +339,14 @@ function renderer(canvas){
      const nightLight={sky:'#020c32',far:'#15408a',air:'#486bd2',water:'#063979',lake:'#020d34',glint:'#1675ad',sun:'#71c5ff',white:'#c3faff',ink:'#01061c'}
      for(const key in nightLight)P[key]=mix(P[key],nightLight[key],night)
    }
+   // The low western light reaches the water through the cool canopy.
+   const afternoon=smooth(4500,6250,cam)*(1-smooth(7070,8620,cam))*(1-night)
+   if(afternoon>0){
+     P.sky=mix(P.sky,'#719ea7',afternoon*.44)
+     P.air=mix(P.air,'#ffdc9c',afternoon*.72)
+     P.glint=mix(P.glint,'#f2ce91',afternoon*.50)
+     P.water=mix(P.water,'#42857c',afternoon*.32)
+   }
    const a=g.event,age=t-a.at,active=age>0&&age<4.2
    const burst=i=>active&&a.pose===i?smooth(.22,2.1,age)*(1-smooth(2.4,4.2,age)):0
    const pose=g.kneel>=0?a.pose:-1
@@ -350,9 +358,17 @@ function renderer(canvas){
    const east=816-384*smooth(2180,4120,cam)-342*(1-smooth(70,1060,abs(gardenDistance)))
    const point=east+(sunX-east)*smooth(8780,10380,cam)+(474-sunX)*smooth(11280,12430,cam)
    c.setTransform(s,0,0,s,0,0);c.globalAlpha=1
+   // Keep the sky above the willow dark and concentrate the amber light low
+   // on the right, where the autumn shore will come into view.
+   const inlet=smooth(7120,8460,cam)*(1-smooth(8800,10000,cam))
    const base=P.sky
-   fill(grad(0,Y,base,mix(P.far,P.air,.44),P.air),0,0,1280,Y)
-   glow(point,147,594,343,P.air,.81*(1-night))
+   fill(grad(0,Y,base,mix(P.far,P.air,.44-.06*inlet),P.air),0,0,1280,Y)
+   glow(point,147,594,343,P.air,(.81-.57*inlet)*(1-night))
+   if(inlet>.001){
+     const horizon=829-(cam-step*4)*.16
+     glow(horizon,187,462,154,'#ff8949',.69*inlet)
+     glow(horizon-50,183,302,88,'#ffedaf',.85*inlet)
+   }
    if(disk>.001){
     glow(sunX,sunY,315,226,'#ffc668',disk*.83)
     glow(sunX,sunY,91,86,'#ffe7b1',disk*.87)
@@ -382,15 +398,37 @@ function renderer(canvas){
        if(j===0)star(x,y,3,sin(f*PI))
      }
    }
-   plane('hills');plane('shore')
+   plane('hills')
+   if(inlet>.001)glow(757+(step*4-cam)*.22,236,331,105,'#ffb362',.42*inlet)
+   plane('shore')
    fill(grad(Y,380,P.water,P.glint,P.water,P.lake),0,Y,1280,380)
    reflect(Y,214,.93,.89,7,1.38)
    glow(point,445,166,112,P.sun,.31*(1-night))
    ripples(Y,187,.60,330,[P.water,P.lake,P.white],point)
+   if(inlet>.001){
+     const streak=765+(step*4-cam)*.45
+     glow(streak,468,153,64,'#ffbd68',.26*inlet)
+     for(let j=0;j<42;j++){
+       const [u,v,size]=glimmers[j],wave=sin(1.8*t+j*3.4)
+       const x=streak+(u-.5)*(63+v*105)+wave*7
+       oval(x,351+v*171,size*13+3,.47+size*.44,'#ffdf91',inlet*(.35+.29*wave))
+     }
+   }
    // Isolate the island and bridge before reflecting them. Their waterline is closer
    // to the camera, and the distant shoreline must never be reflected a second time.
    c=bank;c.setTransform(s,0,0,s,0,0);c.clearRect(0,0,1280,720)
    plane('islets')
+   // Catch the last light on the bridge posts. Draw on the island plane
+   // before the water pass, so the highlights share the bridge's reflection.
+   const bridgeX=870+(LakeRoute.stops.E07-cam)*layers.islets.speed
+   if(bridgeX>-155&&bridgeX<1435){
+     for(const i of [-3,3]){
+       const x=bridgeX+i*32*.83,y=412-58*.83
+       glow(x,y,33,25,'#ff8636',.48)
+       glow(x,y,11,12,'#ffbd46',.8)
+       oval(x,y,2.4,2.8,'#ffedb0',.97)
+     }
+   }
    c=screen
    reflect(412,105,.86,.68,3,1.3,near)
    c.drawImage(near,0,0,1280,720)
@@ -405,13 +443,17 @@ function renderer(canvas){
    plane('wood')
    beams(790-(cam-step)*.48,(1-night*.91)*(1-smooth(200,1090,abs(cam-step))),-1)
    beams(424-(cam-3*step)*.48,(1-night*.91)*(1-smooth(200,1100,abs(cam-3*step))),1)
+   if(afternoon>.01){
+     glow(440-(cam-step*3)*.42,282,282,268,'#ffe0a0',.28*afternoon)
+     beams(492-(cam-step*3)*.42,afternoon*.52,1)
+   }
    if(cam<3650)birds(burst(1)*.38)
    if(cam>4680)glade(burst(3))
    const px=g.x-cam,py=ground(g.x)
    const visible=g.cats.filter(q=>q.x-cam>-88&&q.x-cam<1368)
    const passHeight=q=>(1-smooth(18,85,abs(q.x-g.x)))*(q.x<0||q.x>8100?8:4)
    function visitors(){
-     person(c,px,py,g.dir,g.phase,g.move,g.pet,t,pose)
+     person(c,px,py,g.dir,g.phase,g.move,g.pet,t,pose,g.stride)
      for(const q of visible){
        cat(c,q.x-cam,ground(q.x)+passHeight(q)-23*q.hop,q.dir,q.phase,q.move,q.pet,t,q.coat,q.gaze,q.pose)
      }
@@ -462,7 +504,7 @@ function renderer(canvas){
    }else visitors()
    if(active&&a.pose===4){
      const f=smooth(0,1.37,age),d=smooth(1.93,3.01,age)
-     const x=px+46+(1-f)*(sin(t*6)*41-60)+d*55
+     const x=px+g.dir*(46+(1-f)*(sin(t*6)*41-60))+d*55
      const y=py-111-(1-f)*225+d*91
      glow(x,y,44,42,'#fff594',.48*(1-d))
      c.save();c.translate(x,y);c.rotate((1-f)*6+.55+d*3.8)
@@ -477,26 +519,6 @@ function renderer(canvas){
      }
    }
    plane('front');if(cam<320)plane('border')
-   const past=smooth(4300,10100,g.furthest-g.x)
-   if(past>.01&&night<.99)fill(grad(0,720,'#795488','#ee8544','#2b3463'),0,0,1280,720,past*.17*(1-night))
-   if(night>.001){
-     // Small pools of reflected lantern light stay attached to their own depth.
-     for(const x of [748,992]){
-       const px=x+.78*(8640-cam)
-       glow(px,355,36,30,'#ffa541',night*.7)
-       glow(px,355,12,12,'#ffd06f',night)
-       oval(px,355,2.9,3.7,'#fff6ab',night)
-       for(let j=0;j<12;j++){
-         const r=sin(j*7+t*1.82)
-         oval(px+r*5,419+j*5,2+abs(r)*7,.71,'#ffc260',(.72-.05*j)*night)
-       }
-     }
-     for(const x of [246,272,310,325]){
-       let wx=x+.6*(8640-cam)
-       glow(wx,296,20,22,'#ffa646',night*.92);oval(wx,296,2.7,3.68,'#ffe193',night*.81)
-       glow(wx,365,15,17,'#ffc374',night*.41)
-     }
-   }
    flutter(g,gap)
    fill(grad(0,720,'#04191d33','#04191d00','#04191d00','#04191d00','#031c2560'),0,0,1280,720)
  }
